@@ -1,0 +1,4371 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark" data-size="m" data-lh="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0B0B0D">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Орден Славы">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+
+<title>Орден Славы — Интерактивный ридер курса</title>
+<style>
+  /* =========================================================
+     DESIGN TOKENS & THEMES (Quiet Luxury / Editorial)
+     ========================================================= */
+  :root,
+  html[data-theme="dark"] {
+    --bg: #0B0B0D;
+    --surface: #141418;
+    --surface-2: #1B1B21;
+    --border: #26262E;
+    --border-strong: #343440;
+    --text: #ECECEF;
+    --text-soft: #C7C7D1;
+    --text-muted: #8E8E98;
+    --accent: #D4A853;
+    --accent-hover: #E2BA6A;
+    --accent-bg: rgba(212, 168, 83, 0.11);
+    --accent-border: rgba(212, 168, 83, 0.34);
+    --success: #4ADE80;
+    --success-bg: rgba(74, 222, 128, 0.12);
+    --success-border: rgba(74, 222, 128, 0.35);
+    --danger: #F87171;
+    --header-bg: rgba(11, 11, 13, 0.88);
+    --tabbar-bg: rgba(16, 16, 20, 0.94);
+    --overlay: rgba(0, 0, 0, 0.72);
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  }
+
+  html[data-theme="oled"] {
+    --bg: #000000;
+    --surface: #0A0A0D;
+    --surface-2: #121217;
+    --border: #1E1E26;
+    --border-strong: #2C2C36;
+    --text: #F0F0F3;
+    --text-soft: #C8C8D2;
+    --text-muted: #858590;
+    --accent: #D4A853;
+    --accent-hover: #E5BD6E;
+    --accent-bg: rgba(212, 168, 83, 0.12);
+    --accent-border: rgba(212, 168, 83, 0.36);
+    --success: #4ADE80;
+    --success-bg: rgba(74, 222, 128, 0.13);
+    --success-border: rgba(74, 222, 128, 0.36);
+    --danger: #F87171;
+    --header-bg: rgba(0, 0, 0, 0.92);
+    --tabbar-bg: rgba(5, 5, 7, 0.96);
+    --overlay: rgba(0, 0, 0, 0.82);
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+  }
+
+  html[data-theme="light"] {
+    --bg: #F6F4EF;
+    --surface: #FFFFFF;
+    --surface-2: #EFECE4;
+    --border: #E2DDD2;
+    --border-strong: #CFC8BA;
+    --text: #1B1A17;
+    --text-soft: #35332E;
+    --text-muted: #706B60;
+    --accent: #A87C28;
+    --accent-hover: #8F671D;
+    --accent-bg: rgba(168, 124, 40, 0.10);
+    --accent-border: rgba(168, 124, 40, 0.32);
+    --success: #16A34A;
+    --success-bg: rgba(22, 163, 74, 0.11);
+    --success-border: rgba(22, 163, 74, 0.34);
+    --danger: #DC2626;
+    --header-bg: rgba(246, 244, 239, 0.90);
+    --tabbar-bg: rgba(255, 255, 255, 0.95);
+    --overlay: rgba(20, 18, 15, 0.55);
+    --shadow: 0 10px 28px rgba(28, 25, 20, 0.12);
+  }
+
+  /* Typography Preferences */
+  html[data-size="s"] { --fs-body: 15px; --fs-sub: 17px; --fs-h1: 23px; }
+  html[data-size="m"] { --fs-body: 17px; --fs-sub: 19px; --fs-h1: 25px; }
+  html[data-size="l"] { --fs-body: 19.5px; --fs-sub: 21px; --fs-h1: 28px; }
+
+  html[data-lh="s"] { --lh-body: 1.52; }
+  html[data-lh="m"] { --lh-body: 1.7; }
+  html[data-lh="l"] { --lh-body: 1.9; }
+
+  /* =========================================================
+     RESET & BASE
+     ========================================================= */
+  *, *::before, *::after {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  button, input, textarea {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    background: none;
+    padding: 0;
+  }
+
+  /* =========================================================
+     TOP STICKY HEADER
+     ========================================================= */
+  .top-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    background: var(--header-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .header-inner {
+    max-width: 680px;
+    margin: 0 auto;
+    height: 56px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .progress-pill {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-bg);
+    border: 1px solid var(--accent-border);
+    padding: 3px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 12px 0 8px;
+    margin-left: -6px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    transition: background 0.15s ease;
+  }
+
+  .back-btn:active {
+    background: var(--surface-2);
+  }
+
+  .header-lesson-crumb {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-soft);
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .icon-btn:hover, .icon-btn:active {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .progress-track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: transparent;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-hover));
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* =========================================================
+     MAIN CONTENT SHELL
+     ========================================================= */
+  .main-container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding-top: calc(56px + env(safe-area-inset-top, 0px) + 18px);
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .view-fade {
+    animation: fadeSlide 0.2s ease-out;
+  }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* =========================================================
+     SECTION LIST VIEW (Hero + Lesson Cards)
+     ========================================================= */
+  .section-hero {
+    margin-bottom: 18px;
+  }
+
+  .section-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 6px 0;
+  }
+
+  .section-title {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin: 0 0 6px 0;
+    color: var(--text);
+  }
+
+  .section-desc {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .section-stats {
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .stats-label {
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  .stats-val {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .mini-bar {
+    flex: 1;
+    height: 6px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .mini-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+
+  .lesson-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .lesson-card {
+    width: 100%;
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 15px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .lesson-card:active {
+    transform: scale(0.988);
+    background: var(--surface-2);
+  }
+
+  .lesson-card.is-done {
+    border-color: var(--success-border);
+  }
+
+  .card-num {
+    min-width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--accent);
+    flex-shrink: 0;
+    letter-spacing: -0.01em;
+  }
+
+  .lesson-card.is-done .card-num {
+    background: var(--success-bg);
+    border-color: var(--success-border);
+    color: var(--success);
+  }
+
+  .card-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .card-top-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 5px;
+  }
+
+  .card-tag {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: var(--surface-2);
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  .card-status-done {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--success);
+    background: var(--success-bg);
+    padding: 2px 8px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .card-title {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text);
+    margin: 0 0 4px 0;
+  }
+
+  .card-sub {
+    font-size: 13px;
+    line-height: 1.42;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .card-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .card-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .card-arrow {
+    color: var(--text-muted);
+    align-self: center;
+    flex-shrink: 0;
+    opacity: 0.6;
+  }
+
+  /* =========================================================
+     LESSON READER VIEW
+     ========================================================= */
+  .reader-header {
+    padding-bottom: 18px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .reader-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .badge-gold {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-bg);
+    border: 1px solid var(--accent-border);
+    padding: 4px 9px;
+    border-radius: 7px;
+  }
+
+  .badge-muted {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 4px 9px;
+    border-radius: 7px;
+  }
+
+  .badge-link {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--surface);
+    border: 1px solid var(--accent-border);
+    padding: 4px 10px;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .badge-link:active {
+    background: var(--accent-bg);
+  }
+
+  .reader-title {
+    font-size: var(--fs-h1);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.22;
+    margin: 0;
+    color: var(--text);
+  }
+
+  /* Collapsible TOC */
+  .toc-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 22px;
+    overflow: hidden;
+  }
+
+  .toc-toggle {
+    width: 100%;
+    padding: 13px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .toc-toggle-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--accent);
+  }
+
+  .toc-chevron {
+    transition: transform 0.2s ease;
+    color: var(--text-muted);
+  }
+
+  .toc-box.is-open .toc-chevron {
+    transform: rotate(180deg);
+  }
+
+  .toc-list {
+    display: none;
+    padding: 0 12px 12px 12px;
+    gap: 6px;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+  }
+
+  .toc-box.is-open .toc-list {
+    display: flex;
+  }
+
+  .toc-pill {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-soft);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 7px 11px;
+    border-radius: 9px;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .toc-pill:active {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Editorial Content Blocks */
+  .article-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .block-order {
+    background: var(--surface);
+    border: 1px solid var(--accent-border);
+    border-left: 4px solid var(--accent);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+
+  .order-label {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 5px 0;
+  }
+
+  .order-text {
+    font-size: calc(var(--fs-body) + 1px);
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--text);
+    margin: 0;
+  }
+
+  .block-h {
+    font-size: var(--fs-sub);
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    margin: 10px 0 -6px 0;
+    scroll-margin-top: calc(74px + env(safe-area-inset-top, 0px));
+  }
+
+  .block-h-gold {
+    color: var(--accent);
+  }
+
+  .block-p {
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    color: var(--text);
+    margin: 0;
+    word-wrap: break-word;
+  }
+
+  .block-p .line {
+    display: block;
+  }
+
+  .block-p .line + .line {
+    margin-top: 0.36em;
+  }
+
+  .block-p em {
+    color: var(--text-soft);
+    font-style: italic;
+  }
+
+  .block-p strong {
+    color: var(--text);
+    font-weight: 750;
+  }
+
+  .block-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .block-list li {
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    color: var(--text);
+    padding: 10px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .list-bullet {
+    color: var(--accent);
+    font-weight: 800;
+    flex-shrink: 0;
+    min-width: 18px;
+  }
+
+  .block-example {
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    padding: 15px 16px;
+    position: relative;
+  }
+
+  .example-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-bg);
+    border: 1px solid var(--accent-border);
+    padding: 3px 8px;
+    border-radius: 6px;
+    margin-bottom: 9px;
+  }
+
+  .example-text {
+    font-size: calc(var(--fs-body) - 0.5px);
+    line-height: var(--lh-body);
+    color: var(--text);
+    margin: 0;
+  }
+
+  .block-quote {
+    padding: 13px 16px;
+    border-left: 3px solid var(--border-strong);
+    background: var(--surface);
+    border-radius: 0 12px 12px 0;
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    color: var(--text-soft);
+    margin: 0;
+  }
+
+  .block-callout {
+    background: var(--accent-bg);
+    border: 1px solid var(--accent-border);
+    border-radius: 14px;
+    padding: 16px;
+  }
+
+  .block-callout .callout-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 8px 0;
+  }
+
+  .block-callout .callout-body {
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    font-weight: 700;
+    color: var(--text);
+    margin: 0;
+  }
+
+  .block-sign {
+    font-size: 15px;
+    font-style: italic;
+    font-weight: 700;
+    color: var(--accent);
+    margin: 4px 0 0 0;
+    letter-spacing: 0.02em;
+  }
+
+  /* Interactive Checklist Card */
+  .task-card {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    padding: 16px;
+    margin-top: 6px;
+  }
+
+  .task-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .task-card-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .task-counter {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .task-items {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 11px 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    text-align: left;
+    width: 100%;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .task-item.is-checked {
+    border-color: var(--success-border);
+    background: var(--success-bg);
+  }
+
+  .task-box {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 2px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+    transition: all 0.15s ease;
+    color: transparent;
+  }
+
+  .task-item.is-checked .task-box {
+    background: var(--success);
+    border-color: var(--success);
+    color: #08120B;
+  }
+
+  .task-text {
+    font-size: calc(var(--fs-body) - 1px);
+    line-height: 1.5;
+    color: var(--text);
+  }
+
+  .task-item.is-checked .task-text {
+    color: var(--text-muted);
+    text-decoration: line-through;
+  }
+
+  /* Notes Drawer inside Task Card */
+  .notes-wrap {
+    margin-top: 12px;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+  }
+
+  .notes-toggle {
+    width: 100%;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-soft);
+  }
+
+  .notes-toggle-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .notes-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  .notes-body {
+    display: none;
+    margin-top: 8px;
+  }
+
+  .notes-wrap.is-open .notes-body {
+    display: block;
+  }
+
+  .notes-textarea {
+    width: 100%;
+    min-height: 105px;
+    resize: vertical;
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--text);
+    outline: none;
+  }
+
+  .notes-textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .notes-status {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 5px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* Clickable "Hands" Link Card */
+  .hands-card {
+    width: 100%;
+    text-align: left;
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%);
+    border: 1px solid var(--accent-border);
+    border-radius: 16px;
+    padding: 15px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    transition: transform 0.12s ease, border-color 0.15s ease;
+  }
+
+  .hands-card:active {
+    transform: scale(0.985);
+  }
+
+  .hands-label {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .hands-sub {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+
+  .hands-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .hands-go {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent-border);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* Reader Footer Controls */
+  .reader-footer {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .complete-btn {
+    width: 100%;
+    min-height: 52px;
+    border-radius: 14px;
+    background: var(--accent);
+    color: #0B0B0D;
+    font-size: 15px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+
+  .complete-btn:active {
+    transform: scale(0.985);
+  }
+
+  .complete-btn.is-done {
+    background: var(--success-bg);
+    color: var(--success);
+    border: 1px solid var(--success-border);
+  }
+
+  .nav-pills-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .nav-pill-btn {
+    min-height: 48px;
+    padding: 10px 12px;
+    border-radius: 13px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    text-align: left;
+    transition: background 0.15s ease;
+  }
+
+  .nav-pill-btn.align-right {
+    text-align: right;
+    align-items: flex-end;
+  }
+
+  .nav-pill-btn:active {
+    background: var(--surface-2);
+  }
+
+  .nav-pill-btn:disabled {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  .nav-pill-dir {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .nav-pill-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  /* =========================================================
+     CHEATSHEET & TRACKER TAB
+     ========================================================= */
+  .segmented {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 4px;
+    border-radius: 13px;
+    margin-bottom: 16px;
+  }
+
+  .seg-btn {
+    min-height: 38px;
+    border-radius: 9px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    transition: all 0.15s ease;
+  }
+
+  .seg-btn.is-active {
+    background: var(--surface-2);
+    color: var(--text);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  }
+
+  .accordion-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .acc-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    overflow: hidden;
+  }
+
+  .acc-head {
+    width: 100%;
+    padding: 15px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: left;
+  }
+
+  .acc-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 3px;
+  }
+
+  .acc-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .acc-icon {
+    color: var(--text-muted);
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+  }
+
+  .acc-card.is-open .acc-icon {
+    transform: rotate(180deg);
+    color: var(--accent);
+  }
+
+  .acc-body {
+    display: none;
+    padding: 0 16px 16px 16px;
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+  }
+
+  .acc-card.is-open .acc-body {
+    display: block;
+  }
+
+  .acc-points {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .acc-points li {
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--text-soft);
+    padding-left: 14px;
+    position: relative;
+  }
+
+  .acc-points li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 9px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .acc-points strong {
+    color: var(--text);
+  }
+
+  .acc-jump-row {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .acc-jump-btn {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-bg);
+    border: 1px solid var(--accent-border);
+    padding: 6px 11px;
+    border-radius: 8px;
+  }
+
+  .tracker-group {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .tracker-group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .tracker-day-btn {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tracker-day-btn span {
+    color: var(--accent);
+    font-size: 12px;
+  }
+
+  .saved-note-preview {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: var(--bg);
+    border: 1px dashed var(--border-strong);
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.48;
+    color: var(--text-soft);
+    white-space: pre-wrap;
+  }
+
+  .saved-note-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* =========================================================
+     BOTTOM TAB BAR
+     ========================================================= */
+  .bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    background: var(--tabbar-bg);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid var(--border);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .bottom-nav-inner {
+    max-width: 680px;
+    margin: 0 auto;
+    height: 64px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 0 6px;
+  }
+
+  .tab-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    position: relative;
+    transition: color 0.15s ease;
+  }
+
+  .tab-btn.is-active {
+    color: var(--accent);
+  }
+
+  .tab-btn.is-active::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 24%;
+    right: 24%;
+    height: 2px;
+    background: var(--accent);
+    border-radius: 0 0 4px 4px;
+  }
+
+  /* =========================================================
+     MODALS: SEARCH OVERLAY & SETTINGS BOTTOM SHEET
+     ========================================================= */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: var(--overlay);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .modal-backdrop.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sheet {
+    width: 100%;
+    max-width: 600px;
+    background: var(--surface);
+    border-top: 1px solid var(--border-strong);
+    border-radius: 22px 22px 0 0;
+    padding: 12px 18px calc(24px + env(safe-area-inset-bottom, 0px)) 18px;
+    transform: translateY(28px);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    max-height: 88vh;
+    overflow-y: auto;
+  }
+
+  .modal-backdrop.is-open .sheet {
+    transform: translateY(0);
+  }
+
+  .sheet-handle {
+    width: 38px;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--border-strong);
+    margin: 0 auto 14px auto;
+  }
+
+  .sheet-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+
+  .sheet-title {
+    font-size: 17px;
+    font-weight: 800;
+    margin: 0;
+  }
+
+  .setting-group {
+    margin-bottom: 18px;
+  }
+
+  .setting-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .option-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .opt-btn {
+    min-height: 44px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .opt-btn.is-active {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .action-btn-gold {
+    width: 100%;
+    min-height: 48px;
+    border-radius: 13px;
+    background: var(--accent);
+    color: #0B0B0D;
+    font-size: 14.5px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .action-btn-ghost {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 13.5px;
+    font-weight: 600;
+    margin-top: 10px;
+  }
+
+  .action-btn-danger {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 12px;
+    background: rgba(248, 113, 113, 0.12);
+    border: 1px solid rgba(248, 113, 113, 0.4);
+    color: var(--danger);
+    font-size: 13.5px;
+    font-weight: 700;
+    margin-top: 10px;
+  }
+
+  /* Search Overlay */
+  .search-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 65;
+    background: var(--bg);
+    display: none;
+    flex-direction: column;
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .search-modal.is-open {
+    display: flex;
+  }
+
+  .search-top {
+    max-width: 680px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .search-input-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 0 12px;
+    height: 44px;
+  }
+
+  .search-input-wrap:focus-within {
+    border-color: var(--accent);
+  }
+
+  .search-input {
+    width: 100%;
+    border: none;
+    background: none;
+    outline: none;
+    font-size: 15.5px;
+    color: var(--text);
+  }
+
+  .search-cancel {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    padding: 8px 6px;
+  }
+
+  .search-results {
+    max-width: 680px;
+    width: 100%;
+    margin: 0 auto;
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 16px calc(30px + env(safe-area-inset-bottom, 0px)) 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .search-hit {
+    width: 100%;
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 14px;
+  }
+
+  .search-hit-cat {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 3px;
+  }
+
+  .search-hit-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 5px;
+  }
+
+  .search-hit-snippet {
+    font-size: 13px;
+    line-height: 1.48;
+    color: var(--text-muted);
+  }
+
+  .search-hit-snippet mark {
+    background: var(--accent-bg);
+    color: var(--accent);
+    font-weight: 700;
+    padding: 0 2px;
+    border-radius: 3px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    transform: translate(-50%, 16px);
+    z-index: 80;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--accent-border);
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .toast.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+</style>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header class="top-header" id="topHeader">
+    <div class="header-inner">
+      <div class="header-left" id="headerLeft"></div>
+      <div class="header-actions">
+        <button class="icon-btn" id="openSearchBtn" aria-label="Поиск по курсу">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+        <button class="icon-btn" id="openSettingsBtn" aria-label="Настройки чтения">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="globalProgressFill"></div></div>
+  </header>
+
+  <!-- MAIN APP CONTAINER -->
+  <main class="main-container" id="app"></main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav" aria-label="Разделы курса">
+    <div class="bottom-nav-inner" id="bottomNav">
+      <button class="tab-btn" data-tab="days">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+        <span>7 Дней</span>
+      </button>
+      <button class="tab-btn" data-tab="copy">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+        <span>Копирайтинг</span>
+      </button>
+      <button class="tab-btn" data-tab="brand">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>Бренд</span>
+      </button>
+      <button class="tab-btn" data-tab="cheat">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>Шпаргалка</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- SEARCH MODAL -->
+  <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-label="Поиск по курсу">
+    <div class="search-top">
+      <div class="search-input-wrap">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" class="search-input" id="searchInput" placeholder="Поиск по фразам, урокам, терминам..." autocomplete="off">
+      </div>
+      <button class="search-cancel" id="closeSearchBtn">Закрыть</button>
+    </div>
+    <div class="search-results" id="searchResults"></div>
+  </div>
+
+  <!-- SETTINGS BOTTOM SHEET -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-label="Настройки чтения">
+    <div class="sheet" id="settingsSheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title-row">
+        <h2 class="sheet-title">Настройки чтения</h2>
+        <button class="icon-btn" id="closeSettingsBtn" aria-label="Закрыть настройки">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">Тема оформления</span>
+        <div class="option-grid-3" id="themeOpts">
+          <button class="opt-btn" data-val="dark">Тёмная</button>
+          <button class="opt-btn" data-val="oled">OLED</button>
+          <button class="opt-btn" data-val="light">Бумага</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">Размер шрифта</span>
+        <div class="option-grid-3" id="sizeOpts">
+          <button class="opt-btn" data-val="s">S · Мелкий</button>
+          <button class="opt-btn" data-val="m">M · Норма</button>
+          <button class="opt-btn" data-val="l">L · Крупный</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">Межстрочный интервал</span>
+        <div class="option-grid-3" id="lhOpts">
+          <button class="opt-btn" data-val="s">Плотный</button>
+          <button class="opt-btn" data-val="m">Стандарт</button>
+          <button class="opt-btn" data-val="l">Свободный</button>
+        </div>
+      </div>
+
+      <button class="action-btn-gold" id="downloadOfflineBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Скачать офлайн (.html)</span>
+      </button>
+
+      <div id="resetWrap">
+        <button class="action-btn-ghost" id="resetInitBtn">Сбросить прогресс и заметки</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  /* =========================================================
+     COURSE DATA — 100% VERBATIM AUTHOR CONTENT
+     ========================================================= */
+  const SECTIONS = {
+    days: {
+      eyebrow: 'Программа Корбина',
+      title: '7 Дней: Оффшор внимания',
+      desc: 'Бесплатный урок. Каждый день — один пост, один приказ, одно задание и переход к уроку Ордена.'
+    },
+    copy: {
+      eyebrow: 'Ступень 19 · Мастерство копирайтинга',
+      title: 'Язык продаж и подтекста',
+      desc: 'Копирайтинг как иностранный язык, активное чтение, бинджинг, структура 4 разделов и формула заголовков 4U.'
+    },
+    brand: {
+      eyebrow: 'Ступень 21 · Мастерство личного бренда',
+      title: 'Аутентичность и подача 1-на-1',
+      desc: 'Как быть настоящим человеком, внедрять тактику «Мы против них» и говорить со своим молодым я.'
+    },
+    cheat: {
+      eyebrow: 'Быстрое повторение и практика',
+      title: 'Шпаргалка и трекер',
+      desc: 'Все ключевые фреймворки курса перед глазами и единый чек-лист заданий с твоими заметками.'
+    }
+  };
+
+  const LESSONS = [
+    /* ===================== TAB 1: 7 ДНЕЙ ===================== */
+    {
+      id: 'day0',
+      tab: 'days',
+      num: '00',
+      tag: 'Бесплатный урок · Правила',
+      readTime: '2 мин',
+      title: 'ты внутри',
+      subtitle: 'Два правила, почему так строго и обещание самому себе.',
+      blocks: [
+        { type: 'h', text: 'сначала правила, их два' },
+        {
+          type: 'list',
+          ordered: true,
+          items: [
+            '7 дней ты не потребляешь никакой другой «саморазвиток». ни подкастов, ни роликов, ни чужих каналов про успех. только этот канал',
+            'один день = один пост. не читаешь вперед, даже если очень хочется (особенно если очень хочется)'
+          ]
+        },
+        { type: 'h', text: 'почему так строго' },
+        {
+          type: 'p',
+          lines: [
+            'потому что ты уже знаешь слишком много. ты сохранил 400 постов и не сделал ни одного шага.',
+            'проблема никогда не была в нехватке информации',
+            'следующие 7 дней решаю я.',
+            'что читать, что делать, что выкинуть.',
+            'ты только выполняешь'
+          ]
+        },
+        {
+          type: 'p',
+          lines: [
+            'на каждый день тут короткий урок и задание.',
+            'задание делается в тот же день.',
+            'не завтра',
+            'руками займется Орден: по ссылкам в программе открываются уроки по копирайтингу и маркетингу.',
+            'головой займусь я',
+            'к седьмому дню ты будешь видеть крючки, на которых система держит тебя. и будешь знать, как держать на них других.',
+            'это и есть язык денег. все, что продается, продается на нем',
+            'напиши в комментарии «я в деле».',
+            'так ты даешь обещание не мне, а себе',
+            'начинай с дня 1 на следующей странице.'
+          ]
+        },
+        { type: 'sign', text: 'корбин.' }
+      ],
+      tasks: [
+        { id: 'd0_t1', text: 'Написать «я в деле» (обещание себе)' }
+      ]
+    },
+
+    {
+      id: 'day1',
+      tab: 'days',
+      num: '01',
+      tag: 'День 1 · Оффшор внимания',
+      readTime: '3 мин',
+      title: 'день 1. сдача',
+      subtitle: 'Выводим внимание из-под чужого управления. Ты не клиент, ты товар.',
+      blocks: [
+        { type: 'order', text: 'убери из головы чужие руки' },
+        { type: 'h', text: 'сначала урок' },
+        {
+          type: 'p',
+          lines: [
+            'компании выводят деньги в оффшор, туда, где их не достать.',
+            'мы начинаем с того же, только выводим не деньги, а внимание',
+            'посмотри экранное время за вчера. прямо сейчас, в настройках',
+            'сколько там? 4 часа? 6?',
+            'на этих часах кто-то заработал.'
+          ]
+        },
+        {
+          type: 'p',
+          lines: [
+            'приложение продало твои глаза рекламодателю, рекламодатель продал тебе кроссовки, блогер продал тебе ощущение, что ты «развиваешься».',
+            'каждый в этой цепочке был в плюсе.',
+            'кроме тебя',
+            'ты не клиент.',
+            'ты товар.',
+            'а товар не может быть тем, кто продает'
+          ]
+        },
+        {
+          type: 'p',
+          lines: [
+            'в 17 я удалил тикток и инсту и сделал экран черно-белым.',
+            'первые 3 дня я был как наркоман: открывал настройки, просто чтобы что-то почувствовать.',
+            'прочитал условия банковского приложения.',
+            'дважды. от начала до конца',
+            'на 7-й день я дочитал главу книги и чуть не заплакал'
+          ]
+        },
+        {
+          type: 'p',
+          lines: [
+            'я не стал сильнее. я просто вывел себя из-под чужого управления.',
+            'дальше эта неделя про то, как работает это управление. потому что тот, кто видит его, может им пользоваться'
+          ]
+        }
+      ],
+      tasks: [
+        { id: 'd1_t1', text: '1. запиши в заметки экранное время за вчера. цифрой' },
+        { id: 'd1_t2', text: '2. убери все соцсети с первого экрана. не удаляй, просто убери в папку на последнем экране' },
+        { id: 'd1_t3', text: '3. включи черно-белый экран на 7 дней (настройки → универсальный доступ → фильтры цвета)' },
+        { id: 'd1_t4', text: '4. напиши в комментарии свою цифру. да, при всех' }
+      ],
+      hands: {
+        lessonId: 'c1901',
+        sub: 'Орден, ступень «Мастерство копирайтинга»',
+        title: '19.01 · Копирайтинг — это язык, а не шаблон'
+      },
+      afterBlocks: [
+        {
+          type: 'p',
+          lines: [
+            'завтра ты узнаешь, за какую ниточку тебя дергают, когда ты в 3 ночи открываешь приложение, которое обещал не открывать'
+          ]
+        },
+        { type: 'sign', text: 'корбин.' }
+      ]
+    },
+
+    {
+      id: 'day2',
+      tab: 'days',
+      num: '02',
+      tag: 'День 2 · Дофамин и крючки',
+      readTime: '3 мин',
+      title: 'день 2. крючок',
+      subtitle: 'Желание, страх и любопытство. Как экономика внимания держит людей.',
+      blocks: [
+        { type: 'order', text: 'смотри на свой день как вор, а не как жертва' },
+        { type: 'h', text: 'урок' },
+        {
+          type: 'p',
+          lines: [
+            'дофамин выбрасывается не когда ты получаешь награду. он выбрасывается, когда ты ее ждешь.',
+            'это проверили на обезьянах: когда сигнал начал предсказывать сок, нейроны стали стрелять на сигнал, а не на сок'
+          ]
+        },
+        {
+          type: 'p',
+          lines: [
+            'поэтому в казино дофамин бьет, когда ты входишь в зал, а не когда выпадает джекпот.',
+            'поэтому уведомление приятнее, чем само сообщение.',
+            'поэтому «скидка заканчивается через 2 часа» действует на тебя сильнее, чем сама скидка'
+          ]
+        },
+        {
+          type: 'p',
+          lines: [
+            'это крючок. сигнал, который обещает награду.',
+            'вся экономика внимания стоит на трех таких крючках:'
+          ]
+        },
+        {
+          type: 'list',
+          ordered: false,
+          items: [
+            'желание. тебе показывают версию тебя, которой ты станешь',
+            'страх. тебе показывают, что ты потеряешь',
+            'любопытство. тебе показывают половину и прячут вторую'
+          ]
+        },
+        {
+          type: 'p',
+          lines: [
+            'посмотри на любую рекламу, любой заголовок, любую витрину.',
+            'там всегда один из трех. чаще два'
+          ]
+        },
+        {
+          type: 'p',
+          lines: [
+            'тот, кто ставит крючки, зарабатывает.',
+            'тот, кто на них висит, платит.',
+            'разница между ними не в уме и не в деньгах. первый просто видит крючок'
+          ]
+        }
+      ],
+      tasks: [
+        { id: 'd2_t1', text: '1. сегодня весь день ловишь крючки, которые ставят на тебя. реклама, уведомления, ценники, заголовки, сообщения от друзей' },
+        { id: 'd2_t2', text: '2. записываешь 10 штук. рядом с каждым: желание, страх или любопытство' },
+        { id: 'd2_t3', text: '3. скинь в комментарии самый наглый, который поймал' }
+      ],
+      hands: {
+        lessonId: 'c1912',
+        sub: 'Орден, ступень «Мастерство копирайтинга»',
+        title: '19.12 · Как привлечь внимание'
+      },
+      afterBlocks: [
+        {
+          type: 'p',
+          lines: ['завтра будет день, который большинство не проходит. я заранее говорю, почему']
+        },
+        { type: 'sign', text: 'корбин.' }
+      ]
+    },
+
+    {
+      id: 'day3',
+      tab: 'days',
+      num: '03',
+      tag: 'День 3 · Письмо WSJ',
+      readTime: '3 мин',
+      title: 'день 3. день, когда бросают',
+      subtitle: 'Почему новизна кончается и зачем переписывать от руки письмо на $2 млрд.',
+      blocks: [
+        { type: 'order', text: 'сделай скучное' },
+        {
+          type: 'p',
+          lines: [
+            'третий день это день, когда бросают.',
+            'новизна кончилась, результата еще нет.',
+            'мозг говорит: «я понял принцип, дальше сам».',
+            'дальше сам не будет. дальше будет диван',
+            'вспомни вчерашний урок. дофамин был, пока ты ждал.',
+            'теперь ожидание кончилось, а работа осталась.'
+          ]
+        },
+        {
+          type: 'p',
+          lines: [
+            'так выглядит каждое начинание в твоей жизни. спортзал, учеба, бизнес.',
+            'на третий день приятное кончается',
+            'поэтому сегодня задание скучное специально.',
+            'его копирайтеры делают годами и почти никто не делает'
+          ]
+        },
+        { type: 'h', text: 'урок' },
+        {
+          type: 'p',
+          lines: [
+            'в 1975 году копирайтер Мартин Конрой написал письмо для подписки на газету Wall Street Journal.',
+            'про двух молодых людей, которые окончили один колледж, были похожи во всем, а через 25 лет один стал менеджером в маленькой конторе, а другой президентом компании',
+            'письмо рассылали без изменений 28 лет.',
+            'по оценкам, оно принесло около 2 миллиардов долларов'
+          ]
+        },
+        {
+          type: 'p',
+          lines: [
+            'в нем нет ни одного умного слова.',
+            'оно просто ставит один крючок и не отпускает его до последней строчки'
+          ]
+        }
+      ],
+      tasks: [
+        { id: 'd3_t1', text: '1. найди в интернете «письмо Wall Street Journal про двух молодых людей» (есть и по-русски)' },
+        { id: 'd3_t2', text: '2. перепиши его от руки. в тетрадь. ручкой. целиком, слово в слово' },
+        { id: 'd3_t3', text: '3. пока пишешь, рука сама почувствует, где автор держит паузу, где задает вопрос, где бьет. глазами этого не видно' },
+        { id: 'd3_t4', text: '4. сфоткай страницу и скинь в комментарии. и найди в письме крючок со второго дня' }
+      ],
+      afterTasksNote: '20 минут. если ты это сделал, ты уже прошел дальше большинства',
+      hands: {
+        lessonId: 'c1904',
+        sub: 'Орден, ступень «Мастерство копирайтинга»',
+        title: '19.04 · Активное чтение — как понять копи'
+      },
+      afterBlocks: [
+        { type: 'sign', text: 'корбин.' }
+      ]
+    },
+
+    {
+      id: 'day4',
+      tab: 'days',
+      num: '04',
+      tag: 'День 4 · 3 уровня аудитории',
+      readTime: '3 мин',
+      title: 'день 4. сортировка',
+      subtitle: 'Почему сообщение «для всех» не цепляет никого и как система сортирует людей.',
+      blocks: [
+        { type: 'order', text: 'перестань продавать «всем»' },
+        { type: 'h', text: 'урок' },
+        {
+          type: 'p',
+          lines: [
+            'тебе кажется, что реклама одна для всех.',
+            'нет. система сортирует тебя каждый день'
+          ]
+        },
+        {
+          type: 'p',
+          lines: ['люди бывают на трех уровнях:']
+        },
+        {
+          type: 'list',
+          ordered: false,
+          items: [
+            'первый не знает, что у него есть проблема',
+            'второй знает проблему, но не знает решения',
+            'третий знает решение, но не знает, почему купить именно у тебя'
+          ]
+        },
+        {
+          type: 'p',
+          lines: [
+            'им говорят разное.',
+            'первого будят: «почему ты устаешь, даже когда ничего не делаешь?».',
+            'второму показывают выход: «вот что на самом деле сбивает тебе сон».',
+            'третьему показывают, почему ты: «вот чем мой способ отличается»'
+          ]
+        },
+        {
+          type: 'p',
+          lines: [
+            'почти все новички говорят с третьим: «вот мой продукт, купи».',
+            'а вокруг сидят первые. и ничего не покупают, потому что их еще никто не разбудил',
+            'и еще.',
+            'сообщение для всех не цепляет никого.'
+          ]
+        },
+        {
+          type: 'p',
+          lines: [
+            'каждый текст, который тебя когда-то зацепил, был сказан одному человеку.',
+            'тебе'
+          ]
+        }
+      ],
+      tasks: [
+        { id: 'd4_t1', text: '1. возьми 3 рекламы, которые тебе сегодня попались. для каждой определи, с каким уровнем она говорит' },
+        { id: 'd4_t2', text: '2. выбери одну вещь, которую ты мог бы продать прямо сейчас. старый телефон, услугу, навык, что угодно' },
+        { id: 'd4_t3', text: '3. напиши портрет одного человека, который это купит. возраст, где он вечером, чего хочет, чего боится, на каком он уровне' },
+        { id: 'd4_t4', text: '4. скинь в комментарии свою вещь и уровень покупателя' }
+      ],
+      hands: {
+        lessonId: 'b2103',
+        sub: 'Орден, ступень «Мастерство личного бренда»',
+        title: '21.03 · Разговаривай с зрителем / читателем правильно'
+      },
+      afterBlocks: [
+        { type: 'sign', text: 'корбин.' }
+      ]
+    },
+
+    {
+      id: 'day5',
+      tab: 'days',
+      num: '05',
+      tag: 'День 5 · Структура письма',
+      readTime: '3 мин',
+      title: 'день 5. письмо',
+      subtitle: '4 обязательные вещи в продающем письме и реальная отправка в личку.',
+      blocks: [
+        { type: 'order', text: 'продай что-то одному человеку' },
+        { type: 'h', text: 'урок' },
+        {
+          type: 'p',
+          lines: [
+            'продающий текст это не реклама.',
+            'это письмо одному человеку.',
+            'так было сто лет назад, так осталось сейчас. все лендинги и прогревы выросли из обычного письма'
+          ]
+        },
+        {
+          type: 'p',
+          lines: ['в письме, которое продает, всегда 4 вещи:']
+        },
+        {
+          type: 'list',
+          ordered: true,
+          items: [
+            'в первых строчках он понимает, что получит. не кто ты и не какая у тебя история, а что будет у него',
+            'ты сам называешь его главное сомнение. раньше, чем он о нем подумает. «ты думаешь, что это дорого. вот почему нет»',
+            'один крючок со второго дня. желание, страх или любопытство. один, а не все сразу',
+            'одно действие в конце. не «пиши, если что». а «ответь да, и завтра я привезу»'
+          ]
+        }
+      ],
+      tasks: [
+        { id: 'd5_t1', text: '1. напиши письмо человеку из вчерашнего портрета. про вещь, которую выбрал. 10-20 строк' },
+        { id: 'd5_t2', text: '2. прочитай вслух. где споткнулся, перепиши' },
+        { id: 'd5_t3', text: '3. отправь его реальному человеку. в личку, по-настоящему' },
+        { id: 'd5_t4', text: '4. скинь в комментарии, что ответили. «нет» тоже скидываешь' }
+      ],
+      hands: {
+        lessonId: 'c1911',
+        sub: 'Орден, ступень «Мастерство копирайтинга»',
+        title: '19.11 · Четыре раздела копи. Порядок'
+      },
+      afterBlocks: [
+        { type: 'sign', text: 'корбин.' }
+      ]
+    },
+
+    {
+      id: 'day6',
+      tab: 'days',
+      num: '06',
+      tag: 'День 6 · Продажа личности',
+      readTime: '3 мин',
+      title: 'день 6. зеркало',
+      subtitle: 'Вещь — это пропуск. Продаётся личность — самый сильный крючок из всех.',
+      blocks: [
+        { type: 'order', text: 'посмотри, что ты на самом деле покупаешь' },
+        { type: 'h', text: 'урок' },
+        {
+          type: 'p',
+          lines: [
+            'люди не покупают вещи.',
+            'люди покупают того, кем станут, когда вещь будет у них',
+            'часы покупают, чтобы быть человеком, у которого такие часы.',
+            'абонемент в зал покупают, чтобы на минуту побыть тем, кто ходит в зал (поэтому в январе абонементы раскупают, а в феврале залы пустые).',
+            'курс покупают, чтобы почувствовать себя тем, кто уже учится'
+          ]
+        },
+        {
+          type: 'p',
+          lines: [
+            'вещь это пропуск.',
+            'продается личность',
+            'это самый сильный крючок из всех.',
+            'сильнее скидки, сильнее страха. потому что желание стать другим человеком не кончается никогда'
+          ]
+        }
+      ],
+      tasks: [
+        { id: 'd6_t1', text: '1. вспомни 5 своих последних покупок. рядом с каждой напиши, кем ты хотел себя почувствовать, когда платил' },
+        { id: 'd6_t2', text: '2. перепиши свое вчерашнее письмо. продавай не вещь, а того, кем человек станет, когда она будет у него' },
+        { id: 'd6_t3', text: '3. скинь в комментарии строчку «было» и строчку «стало»' }
+      ],
+      afterTasksNote: 'и честный вопрос напоследок.\nкем ты хотел стать, когда нажал «войти» на странице этого канала?\nзапомни ответ. он понадобится завтра',
+      hands: {
+        lessonId: 'b2102',
+        sub: 'Орден, ступень «Мастерство личного бренда»',
+        title: '21.02 · Как всегда быть аутентичным'
+      },
+      afterBlocks: [
+        { type: 'sign', text: 'корбин.' }
+      ]
+    },
+
+    {
+      id: 'day7',
+      tab: 'days',
+      num: '07',
+      tag: 'День 7 · Чертёж воронки',
+      readTime: '4 мин',
+      title: 'день 7. дверь',
+      subtitle: 'Полная расшифровка всех приёмов, которые применили к тебе за эту неделю.',
+      blocks: [
+        { type: 'order', text: 'посмотри, что с тобой сделали' },
+        {
+          type: 'p',
+          lines: [
+            'за эту неделю я использовал на тебе все, чему учил.',
+            'каждый день. открыто.',
+            'ты просто не смотрел',
+            'страница, с которой ты сюда пришел. она говорила с тобой на втором уровне: ты знаешь, что застрял, но не знаешь почему.',
+            'и сразу назвала твое сомнение («это очередная схема»). как в письме из пятого дня'
+          ]
+        },
+        {
+          type: 'p',
+          lines: [
+            'приветствие. я попросил написать «я в деле».',
+            'маленькое публичное обещание. человек, который пообещал при всех, держится за обещание сильнее.',
+            'поэтому ты дошел до седьмого дня'
+          ]
+        },
+        {
+          type: 'p',
+          lines: [
+            'день 1 и 2. каждый пост кончался строчкой «завтра ты узнаешь...».',
+            'крючок любопытства. мозг не отпускает незаконченное, поэтому ты открывал следующий пост'
+          ]
+        },
+        {
+          type: 'p',
+          lines: [
+            'день 3. я заранее сказал, что будет скучно и что все бросают.',
+            'когда стало скучно, это было не доказательство, что «не мое», а предсказание, которое сбылось'
+          ]
+        },
+        {
+          type: 'p',
+          lines: [
+            'день 6. я спросил, кем ты хотел стать, когда входил.',
+            'потому что ты купил не канал.'
+          ]
+        },
+        {
+          type: 'p',
+          lines: [
+            'ты купил того, кто видит крючки. как в шестом уроке',
+            'это не магия и не «темная психология».',
+            'так работает любой текст, который заставляет смотреть и платить.',
+            'ты прошел его изнутри, а теперь видишь чертеж'
+          ]
+        },
+        {
+          type: 'p',
+          lines: [
+            'за неделю ты научился трем вещам: видеть крючки, сортировать людей и писать письмо, которое продает.',
+            'на этом стоит любой заработок, где есть хоть один покупатель'
+          ]
+        },
+        {
+          type: 'p',
+          lines: ['дальше идут надстройки. все они лежат тут, в Ордене:']
+        },
+        {
+          type: 'list',
+          ordered: false,
+          items: [
+            'Мастерство Копирайтинга',
+            'Маркетинг Прямого Отклика',
+            'Мастерство Личного Бренда',
+            'Мастерство Предпринимательства',
+            'Создай Продукт Печатающий $'
+          ]
+        },
+        {
+          type: 'p',
+          lines: [
+            'и все, что держит голову, пока ты это делаешь: дисциплина, мышление, тело, стоицизм.',
+            'все ступени собраны по порядку.',
+            'дату окончания смотри в блоке «Мой доступ».',
+            'если остаешься, ничего не делай: подписка продолжится сама, 3800 ₽ в месяц, и я дальше веду тебя по ступеням.',
+            'если уходишь, отмени в Tribute до списания.',
+            'без обид, у тебя уже есть три навыка и тетрадь',
+            '(да, «ничего не делай» это тоже прием. ты теперь его видишь. он все равно работает)'
+          ]
+        }
+      ],
+      tasks: [
+        { id: 'd7_t1', text: 'последнее задание: напиши в комментарии, что изменилось за неделю. одной строкой. правду' }
+      ],
+      afterBlocks: [
+        { type: 'p', lines: ['<strong>мы оффшорим.</strong>'] },
+        { type: 'sign', text: 'корбин.' }
+      ]
+    },
+
+    /* ===================== TAB 2: КОПИРАЙТИНГ ===================== */
+    {
+      id: 'c1901',
+      tab: 'copy',
+      num: '19.01',
+      tag: 'Раздел 1 · Понимание языка',
+      readTime: '3 мин',
+      linkedDay: { id: 'day1', label: 'Связан с Днём 1' },
+      title: 'Копирайтинг Это Язык, А Не Шаблон.',
+      subtitle: 'Почему копирайтинг учат как испанский, а не как сборку мебели.',
+      blocks: [
+        { type: 'p', lines: ['это самое важное, что ты должен понять о копирайтинге.'] },
+        { type: 'h', text: 'Копирайтинг это язык.' },
+        {
+          type: 'p',
+          lines: [
+            'копирайтинг это просто "язык продаж"',
+            'Более конкретно, это язык эмоций.',
+            'потому что именно эмоции заставляют людей что-то покупать.',
+            'самый эффективный способ выучить копирайтинг такой же, как изучение нового языка.'
+          ]
+        },
+        { type: 'h', text: 'Предположим, это испанский.' },
+        {
+          type: 'p',
+          lines: [
+            'Для целей этого курса допустим, что ты СОВЕРШЕННО не можешь читать или говорить на испанском.',
+            'так мои примеры будет намного легче понять.'
+          ]
+        },
+        { type: 'h', text: 'Если ты никогда не пытался учить новый язык...' },
+        {
+          type: 'p',
+          lines: [
+            'вот как обычно выглядит процесс обучения...',
+            'Учитель начнет с основ...',
+            'Затем он добавит что-то новое, продолжая повторять и закреплять пройденный материал снова и снова.'
+          ]
+        },
+        { type: 'h', text: 'ЗАПОМНИ ЭТО...' },
+        {
+          type: 'p',
+          lines: [
+            'Именно грубое, форсированное повторение заставляет язык "укорениться"',
+            'Но никто не учит копирайтингу как языку, который нужно практиковать.',
+            'Вместо этого его учат, как сборке мебели.',
+            '"Сделай это. Затем сделай то. Заполни этот шаблон."',
+            'Мы не будем делать этого в этом курсе.',
+            'Мы установим несколько базовых принципов, а затем будем расширять их снова и снова.',
+            'ты можешь найти некоторые части курса повторяющимися...'
+          ]
+        },
+        { type: 'h', text: 'Но Это сделано специально.' },
+        {
+          type: 'p',
+          lines: [
+            'Как только основы копирайтинга будут ЗАБИТЫ в твою память через постоянную практику и повторение...',
+            'Тебе останется только впитывать как можно больше этого языка.',
+            'Вскоре ты начнешь замечать паттерны...',
+            'ты начнешь с заучивания базовых слов, таких как спасибо или привет...',
+            'затем объектов, затем простых предложений...',
+            'Пока не начнешь заказывать себе еду в ресторане и шутить на "испанском"',
+            'Этот курс поможет тебе развить навыки копирайтинга таким же образом.',
+            'Сначала тебе придется думать о том, что ты делаешь...'
+          ]
+        },
+        { type: 'h', text: 'Но ненадолго.' },
+        {
+          type: 'p',
+          lines: [
+            'Очень скоро это станет твоей второй натурой.',
+            'поверь мне.',
+            'раньше я был полным ёбиком.',
+            'если я смог, то и ты сможешь.',
+            'запомни это.'
+          ]
+        }
+      ]
+    },
+
+    {
+      id: 'c1904',
+      tab: 'copy',
+      num: '19.04',
+      tag: 'Ступень 19 · Урок 4',
+      readTime: '6 мин',
+      linkedDay: { id: 'day3', label: 'Связан с Днём 3' },
+      title: 'Активное чтение — как понять копи',
+      subtitle: 'Подтекст, бинджинг на примере «Ходячих мертвецов» и зачем нужен декодер.',
+      toc: [
+        { id: 'c1904_s1', label: 'Что искать' },
+        { id: 'c1904_s2', label: 'Как я открыл язык' },
+        { id: 'c1904_s3', label: 'Активное чтение' },
+        { id: 'c1904_s4', label: 'Паттерны' },
+        { id: 'c1904_s5', label: 'Бинджинг и Ходячие мертвецы' },
+        { id: 'c1904_s6', label: 'Декодер и перевод' }
+      ],
+      blocks: [
+        { type: 'h', id: 'c1904_s1', text: 'Что Искать При Чтении Отрывка Копи.' },
+        {
+          type: 'p',
+          lines: [
+            'Копирайтинг это язык.',
+            'Копирайтинг это язык, который передается исключительно через подтекст.',
+            'Поэтому, когда ты читаешь копирайтинг, ты не ищешь "слово"',
+            'Слова не важны.',
+            'Важно не то, что ты говоришь, а то, что ты передаешь.'
+          ]
+        },
+        {
+          type: 'p',
+          lines: ['При чтении текста ты ищешь, что именно копирайтер пытается передать.']
+        },
+        { type: 'h', id: 'c1904_s2', text: 'Как Я Открыл Этот Язык' },
+        {
+          type: 'quote',
+          lines: [
+            '<em>и следующие несколько фраз... это то, что сказал человек, у которого я изучал эту информацию. так что помни об этом.</em>'
+          ]
+        },
+        {
+          type: 'p',
+          lines: [
+            '"Тебе будет приятно узнать, что все, что я покажу тебе в этом курсе, уже помогло мне заработать более $7.1 миллиона в продажах за один год, как копирайтер...',
+            'И не думай, что я хоть что-то знал, когда меня наняли.',
+            'Я наверное знал о копирайтинге меньше, чем ты знаешь сейчас.',
+            'Я был совсем зеленым, как первые цветки весной.',
+            'Но я был полон желания быстро научиться копирайтингу, чтобы заработать миллион, и поэтому я задал вопрос в свой первый день:',
+            '"Какие книги мне читать? Я читал The Boron Letters Гэри Халберта и The Ultimate Sales Letter Дэна Кеннеди... Что еще?"'
+          ]
+        },
+        { type: 'h', text: 'Ответ:' },
+        {
+          type: 'p',
+          lines: [
+            '"Тебе не нужно читать все это... Не читай про копирайтинг. Просто читай копирайтинг."',
+            'Это был разочаровывающий ответ для меня в тот момент...',
+            'Но он стал самой фундаментальной истиной о быстром обучении копирайтингу...',
+            'И самым важным шагом, чтобы стать отличным копирайтером."'
+          ]
+        },
+        { type: 'h', text: 'Урок:' },
+        {
+          type: 'p',
+          lines: [
+            'Если ты хочешь выучить испанский, не читай о том, как другие говорят на испанском.',
+            'Просто читай, чтобы понять значение испанских слов.',
+            'и просто практикуй чтение на испанском...',
+            'И если ты хочешь научиться говорить на копирайтинге, не читай кучу книг о копирайтинге...',
+            '<em>Просто читай копирайтинг.</em>',
+            'Самый быстрый способ нормализовать язык копирайтинга и усвоить его в своей голове, это читать его каждый день.'
+          ]
+        },
+        { type: 'h', id: 'c1904_s3', text: '"Активно" Читай Один Отрывок Копи В День' },
+        {
+          type: 'p',
+          lines: [
+            'Не достаточно просто читать один отрывок копи каждый день.',
+            'Ты должен практиковать активное чтение.',
+            'То есть читать с целью.',
+            'Ты будешь читать с ручкой в руке, находить и отмечать паттерны, которые передают эмоции читателю.',
+            'это сделает написание твоего собственного текста намного проще...',
+            'И ты будешь искать новые фразы, которые использовал автор, чтобы вдохновиться на новые, оригинальные идеи для своего копи.',
+            'Этот курс даст тебе инструменты, чтобы выполнять активное чтение как эксперт.'
+          ]
+        },
+        { type: 'h', id: 'c1904_s4', text: 'Вся Речь Идет О Паттернах...' },
+        {
+          type: 'p',
+          lines: [
+            'этот курс сделает тебя отличным в ЛЮБОМ виде копирайтинга.',
+            'будь то страницы продаж.',
+            'твиты.',
+            'рассылки.',
+            'электронные письма.',
+            'что угодно, ты станешь центром внимания лол.'
+          ]
+        },
+        { type: 'h', text: 'Потому что этот гайд не предназначен для того, чтобы сказать тебе, ЧТО писать.' },
+        {
+          type: 'p',
+          lines: [
+            'Вместо этого ты научишься говорить на самом языке...',
+            'Этот гайд осветит секретные паттерны языка копирайтинга, и вскоре они станут твоей второй натурой.',
+            '<em>вбей себе в голову:</em>',
+            'Распознавание паттернов это один из самых критичных уроков ежедневного чтения копирайтинга.'
+          ]
+        },
+        { type: 'h', id: 'c1904_s5', text: 'ВОТ ПРИМЕР ОТ ЧЕЛОВЕКА, У КОТОРОГО Я УЧИЛСЯ.' },
+        {
+          type: 'p',
+          lines: [
+            'Я не смотрю ходячих мертвецов, но это объясняет все так хорошо.',
+            '<em>(в этом контексте, этот термин \'binging\' означает изучение всего залпом, без отдышки, ты понял короче)</em>'
+          ]
+        },
+        { type: 'h', text: 'Бинджинг Копирайтинга И Ходячие мертвецы' },
+        {
+          type: 'p',
+          lines: [
+            'Вот пример...',
+            '"Я раньше любил смотреть "Ходячих мертвецов".',
+            'Пока залпом не посмотрел два сезона за несколько дней.',
+            'Тогда я почти точно мог предсказать, когда появятся зомби...',
+            'Я начал замечать сигналы в режиссуре, которые выдавали, что будет дальше, потому что обстановки всегда были такими похожими.',
+            '<em>На самом деле, после того как я посмотрел два сезона, мне казалось, что я мог бы сам написать эпизод.</em>',
+            'Начальная сцена...',
+            'Такой-то такой-то ранен или обездвижен...',
+            'нужны припасы/или какой-то редкий предмет...',
+            'Выходят на поиски припасов...',
+            'все нормально...',
+            'поход за припасами идет плохо/какой-то идиот издает громкий звук...',
+            'Зомби появляются из ниоткуда...',
+            'крыша падает...',
+            'герои оказываются окружёнными армией зомби...',
+            'Кого-то схватывают...',
+            'он едва не получает укус...',
+            'они еле-еле спасаются.',
+            'Ты просто меняешь персонажей и локации...'
+          ]
+        },
+        { type: 'h', text: 'И это не значит, что создатели Ходячих мертвецов недостаточно "умны"' },
+        {
+          type: 'p',
+          lines: [
+            'Они точно знали, как говорить с эмоциями зрителей и захватывать их внимание.',
+            'Это одна из причин, почему сериал так успешен.',
+            'Но это также объясняет, почему появляются некоторые регулярные паттерны.',
+            'Ты хочешь развить способность распознавать и разбирать такие паттерны в копирайтинге.',
+            'что этот курс тебе и даст.',
+            'это значит, что ты сможешь говорить на языке копирайтинга.'
+          ]
+        },
+        { type: 'h', text: 'Язык копирайтинга создан для одной цели...' },
+        {
+          type: 'p',
+          lines: [
+            'говорить напрямую с эмоциями читателя...',
+            'Так, чем быстрее ты сможешь распознавать паттерны внутри этого языка, тем быстрее ТЫ сможешь манипулировать этими паттернами, чтобы делать то же самое.',
+            '"Если бы я хотел написать свой эпизод Ходячих мертвецов.',
+            'Я бы залпом смотрел эпизоды "Ходячих мертвецов".',
+            '<em>То же самое с копирайтингом.</em>',
+            'Как только ты "залпом изучишь" достаточно копирайтинга, вся работа по его написанию исчезнет.',
+            'Слова будут литься из тебя естественно.',
+            'Ты просто будешь знать, что должно идти следующим.',
+            'ты будешь "видеть матрицу"',
+            'будешь видеть сквозь текст.',
+            'и как только ты будешь это развивать, брат...',
+            'оно будет ощущаться как суперспособность, не шучу.'
+          ]
+        },
+        { type: 'p', lines: ['и этот курс научит тебя именно этому.'] },
+        { type: 'h', id: 'c1904_s6', text: 'Прежде Чем Ты Сможешь Выполнить Активное Чтение...' },
+        {
+          type: 'p',
+          lines: [
+            'К сожалению, ты не сможешь просто "залпом изучить" копирайтинг и распознать паттерны.',
+            'Это не сработает.',
+            'Помни, копирайтинг это совершенно чужой язык...',
+            'Это скрытый подтекст, который говорит напрямую с эмоциями читателя.',
+            'Ты не можешь просто читать слова и понять это.',
+            'Критические навыки чтения, которые ты выучил в школе, здесь не помогут.'
+          ]
+        },
+        { type: 'h', text: 'Так что относись к этому со скромностью...' },
+        {
+          type: 'p',
+          lines: [
+            'Не думай, что копирайтинг написан простыми, базовыми русскими словами, и что его можно понять через традиционное понимание текста.',
+            'Без декодера, вроде этого курса, бинджинг копирайтинга был бы как пытаться читать миллион испанских романов без какого-либо способа перевести.',
+            'Даже если ты зачитался бы всеми испанскими романами в мире, ты бы не понял ничего больше о языке без способа его перевести.',
+            'И ты не подошел бы ближе к своей цели говорить на испанском свободно.'
+          ]
+        },
+        {
+          type: 'callout',
+          title: 'Важно:',
+          lines: [
+            'Бинджинг критичен для изучения и распознавания паттернов.',
+            'Но бинджинг чужого языка бесполезен без декодера.',
+            'Этот курс будет твоим декодером, который откроет тебе способность "залпом изучать" копирайтинг и быстро освоить язык.'
+          ]
+        },
+        { type: 'h', text: 'Копирайтинг. Должен. Быть. Переведен.' },
+        {
+          type: 'p',
+          lines: [
+            'В копирайтинге скрыто ОЧЕНЬ много "за кадрового" подтекста.',
+            'Ты думаешь, что читаешь одно... но на самом деле не так.',
+            'И часто, если ты не ищешь очень конкретно и не читаешь активно...',
+            'Ты можешь упустить триггер для продаж или тактику убеждения, которая внедряется подсознательно.',
+            'Активное чтение позволяет разобрать текст и вытащить эти трюки.',
+            'Активное чтение это "переводчик" для вычленения подсознательного подтекста (т.е. НАСТОЯЩИХ сообщений) из отрывка копи.'
+          ]
+        },
+        { type: 'h', text: 'В СЛЕДУЮЩЕМ РАЗДЕЛЕ.' },
+        {
+          type: 'p',
+          lines: [
+            'мы разберем "декодер"',
+            'и как можно идентифицировать подтекст.',
+            'когда будешь готов...',
+            'давай продолжим.'
+          ]
+        }
+      ]
+    },
+
+    {
+      id: 'c1911',
+      tab: 'copy',
+      num: '19.11',
+      tag: 'Раздел 4 · Структура',
+      readTime: '3 мин',
+      linkedDay: { id: 'day5', label: 'Связан с Днём 5' },
+      title: 'Четыре Раздела Копи. Порядок.',
+      subtitle: 'Большая 4 NESB, почему порядок продажи критичен и 4 раздела любого текста.',
+      blocks: [
+        {
+          type: 'p',
+          lines: [
+            'Помни, что Большая 4 NESB должна быть вплетена практически в КАЖДУЮ строку копи...',
+            'Старайся внедрять их в максимально возможное количество строк, чтобы всегда пробуждать эмоции у читателя.',
+            'Но помимо этих эмоций, существует порядок продажи, и это важно.',
+            'именно это я собираюсь объяснить в этом разделе.'
+          ]
+        },
+        { type: 'h', text: 'Подумай об этом так...' },
+        {
+          type: 'p',
+          lines: [
+            'На русском мы говорим: "Красное яблоко"',
+            'На испанском порядок обратный: "La manzana roja."',
+            'Дословно: "Яблоко красное."',
+            'Если ты перепутаешь порядок, смысл не полностью теряется...',
+            'Но становится искаженным.',
+            'А это плохо для удержания внимания занятых и скептичных читателей.',
+            'Итак, чтобы все упростить, мы разобьем текст на четыре раздела...',
+            'И будем искать конкретные элементы в каждом разделе при активном чтении...'
+          ]
+        },
+        { type: 'h', text: 'Четыре раздела копи являются:' },
+        {
+          type: 'list',
+          ordered: true,
+          items: [
+            'Заголовок',
+            'Введение',
+            'Основная часть',
+            'Предложение'
+          ]
+        },
+        {
+          type: 'p',
+          lines: [
+            'Прежде чем мы углубимся, помни главную цель этого курса.',
+            'Этот гайд предназначен для расшифровки языка копирайтинга.',
+            'Он станет инструментом, который позволит тебе декодировать подтекст в каждом разделе копи.',
+            'Тебе нужно лишь знать, на что обращать внимание...',
+            'В этом предстоящем разделе ты получишь совершенно новый метод, который поможет тебе активно читать.',
+            'Пока ты изучаешь структуру копирайтинга в следующем разделе...',
+            'Ты также научишься ПЕРЕВОДИТЬ подсознательные сообщения языка копирайтинга на "простой русский"',
+            'Может показаться, что я говорю тебе, ЧТО писать, но это не наша цель.'
+          ]
+        },
+        { type: 'h', text: 'Я учу тебя ПЕРЕВОДИТЬ то, что ты читаешь...' },
+        {
+          type: 'p',
+          lines: [
+            'После этого ты сможешь достичь главной цели "залпом изучать" качественный копирайтинг...',
+            'Ты хочешь эффективно научиться БИНДЖИТЬ. Это должно быть твоей главной задачей.',
+            'Потому что, если ты сможешь бинджить качественный копирайтинг...',
+            'Ты начнешь распознавать очевидные паттерны.',
+            'После этого ты будешь знать все, что нужно, чтобы с легкостью писать свой потрясающий копи.',
+            'так что давай начнем.'
+          ]
+        }
+      ]
+    },
+
+    {
+      id: 'c1912',
+      tab: 'copy',
+      num: '19.12',
+      tag: '25 слайдов · Формула 4U',
+      readTime: '10 мин',
+      linkedDay: { id: 'day2', label: 'Связан с Днём 2' },
+      title: '4. Как Привлечь Внимание (Заголовок и 4U)',
+      subtitle: 'Полный разбор заголовков: Срочность, Ультраспецифичность, Уникальность, Полезность (WIIFM) и примеры.',
+      toc: [
+        { id: 'c1912_h', label: 'Заголовок' },
+        { id: 'c1912_4u', label: 'Структура 4U' },
+        { id: 'c1912_u1', label: '1. Срочность' },
+        { id: 'c1912_u2', label: '2. Ультраспецифичность' },
+        { id: 'c1912_u3', label: '3. Уникальность' },
+        { id: 'c1912_u4', label: '4. Полезность (WIIFM)' },
+        { id: 'c1912_end', label: 'NESB и Итог' }
+      ],
+      blocks: [
+        { type: 'h', id: 'c1912_h', text: 'Раздел 1: Заголовок' },
+        {
+          type: 'p',
+          lines: [
+            'Заголовок это просто первая часть, которую видит читатель.',
+            'не воспринимай слово "заголовок" как одну строчку.',
+            'воспринимай его как верхнюю часть твоего отрывка копи.',
+            'будь то:'
+          ]
+        },
+        {
+          type: 'list',
+          ordered: false,
+          items: [
+            'верхушка электронного письма',
+            'верхушка твита'
+          ]
+        },
+        {
+          type: 'p',
+          lines: [
+            'Очень большое количество информации должно быть показано в начале отрывка копи.',
+            'К сожалению, большинство читателей не пойдут дальше заголовка...',
+            'Поэтому тебе нужно сразу вместить в свой копи массу информации.',
+            'Ты, вероятно, уже слышал это раньше, но если нет:',
+            '<em>"Цель заголовка привлечь внимание."</em>',
+            'Это ОЧЕНЬ упрощенное утверждение, и в этой фразе кроется ОЧЕНЬ много.',
+            'На самом деле, это расклад "на простом русском", и этот раздел раскроет скрытые предположения, которые часто не обсуждаются.',
+            'Сначала мы обсудим структуру заголовка...'
+          ]
+        },
+
+        { type: 'h', id: 'c1912_4u', gold: true, text: 'Структура Заголовка — 4 U' },
+        {
+          type: 'p',
+          lines: [
+            'Самый быстрый способ анализа заголовка это определить четыре элемента, обозначенные как "4 U". (в этом курсе много четверок, лол)',
+            'Гугл говорит, что эти 4 U изначально были разработаны легендарным предпринимателем и копирайтером Марком Фордом.',
+            'Итак, в этом разделе я объясню, что означают эти 4 U.'
+          ]
+        },
+        { type: 'h', text: '4 U включает в себя:' },
+        {
+          type: 'list',
+          ordered: false,
+          items: [
+            'Срочность (Urgent)',
+            'Уникальность (Unique)',
+            'Полезность (Useful)',
+            'Ультраспецифичность (Ultra-Specific)'
+          ]
+        },
+        {
+          type: 'p',
+          lines: [
+            'Не обязательно, чтобы все четыре присутствовали в заголовке.',
+            'Но если отсутствуют два или больше, заголовок, скорее всего, не привлечет внимание.'
+          ]
+        },
+
+        { type: 'h', id: 'c1912_u1', gold: true, text: '1. Срочность (Urgent)' },
+        {
+          type: 'p',
+          lines: [
+            'P.S. Честно говоря, если ты пишешь контент для личного бренда, это не "обязательно"',
+            'но всегда хорошо добавить немного срочности, чтобы читатель ДЕЙСТВИТЕЛЬНО обратил внимание.',
+            'итак.',
+            'Срочность проще простого.',
+            'Просто передай, что есть ограниченное время, чтобы прочитать текст и воспользоваться возможностью.',
+            'Когда ты видишь дату в заголовке, ее единственная цель показать срочность.',
+            '"Сделайте это до 21 декабря."',
+            '"Распродажа заканчивается в эту пятницу."',
+            'Обычно, когда в заголовке выражают Большую эмоцию, она также создает срочность через FOMO.',
+            'FOMO это как двоюродный брат срочности.'
+          ]
+        },
+        { type: 'h', text: 'ВОТ ЗАГОЛОВОК, ПОКАЗЫВАЮЩИЙ ЭТО.' },
+        {
+          type: 'example',
+          text: '«ВНИМАНИЕ: количество мест ограничено — Самое горячее IPO в истории» — подзаголовок про шанс превратить обычную пенсию в $588,000 или больше ДО того, как эта компания станет публичной'
+        },
+        {
+          type: 'p',
+          lines: [
+            '(к слову, Pre-IPO это когда акции компании публикуются в общий рынок акций, переводчик неправильно распознает)',
+            'Текст под заголовком добавляет еще больше срочности с "ДО того, как эта компания станет публичной!" — это небольшой намек на срочность.',
+            'он говорит читателю "эта компания скоро может стать публичной, лучше поторопитесь!"',
+            'и "ВНИМАНИЕ" вверху также подчеркивает срочность.'
+          ]
+        },
+        { type: 'h', text: 'Вот еще один тонкий пример.' },
+        {
+          type: 'example',
+          text: '«Маленькая компания собирается стать «публичной» с настоящим фонтаном молодости. Самая большая медицинская новость в истории — это также самая большая финансовая история нашей жизни...»'
+        },
+        {
+          type: 'p',
+          lines: [
+            'Обрати внимание, как копирайтер говорит, что компания СКОРО станет публичной.',
+            'Ты также заметишь Большие эмоции и FOMO, которые здесь явно играют свою роль.'
+          ]
+        },
+        { type: 'h', text: 'ЯВНАЯ СРОЧНОСТЬ.' },
+        {
+          type: 'p',
+          lines: [
+            'Многие копирайтеры просто напрямую добавляют срочность.',
+            'Вот пример заголовка с явной срочностью.'
+          ]
+        },
+        {
+          type: 'example',
+          text: '««Я ПОКОНЧИЛ С Акциями!» (И ты тоже)»'
+        },
+        {
+          type: 'p',
+          lines: [
+            'Срочность это самый простой из 4 U и один из тех элементов, который можно выбросить из заголовка...',
+            '...если остальные три присутствуют, все норм.',
+            'Вот пример очень успешного промо, где в заголовке вообще не было срочности. Взгляни...'
+          ]
+        },
+        {
+          type: 'example',
+          text: '«...за 0,70 доллара изменит правила игры. Это может превратить небольшую сумму в 2,7 миллиона долларов... Начинаем в ближайший понедельник»'
+        },
+
+        { type: 'h', id: 'c1912_u2', gold: true, text: '2. Ультраспецифичность (Ultra-Specific)' },
+        {
+          type: 'p',
+          lines: [
+            'Следующий U это ультраспецифичность.',
+            'Найди способ сделать предложение "странно" конкретным.',
+            'Не говори, что кто-то может заработать $10,000.',
+            'Скажи, что он может заработать $10,251 (странные числа, как утверждается, работают лучше).',
+            'Не говори, что они будут выглядеть на 10 лет моложе...',
+            'Скажите, что они будут выглядеть на 12,5 лет моложе.'
+          ]
+        },
+        { type: 'h', text: 'Начинаешь понимать?' },
+        {
+          type: 'p',
+          lines: [
+            'Не говори, что их сила улучшится на 100%...',
+            'Скажи, что она улучшится на 251%.',
+            'это называется "разрыв паттерна"',
+            'люди увидят правильно указанные конкретные числа и подумают че эт за хня? надо чекнуть.'
+          ]
+        },
+        { type: 'h', text: 'Окей. Это один способ.' },
+        {
+          type: 'p',
+          lines: [
+            'Другой способ добавить ультраспецифичность это указать <em>скорость</em>.',
+            'Продаешь курс карате?',
+            '"Трехсекундный прием, который может уложить противника на 60 кг тяжелее тебя!"',
+            'Конкретные числа подразумевают, что утверждение в заголовке было протестировано и доказано.',
+            'Фраза: "Трехсекундный прием, который может уложить противника на 60 кг тяжелее тебя!" предполагает, что этот прием действительно сработал за 3 секунды, что конкретно и ЕЩЕ быстро.',
+            'ТАКЖЕ прием сработал для того, кто весил на 60 кг меньше своего соперника, что тоже очень конкретно.',
+            'Причина, по которой ультраспецифичность так важна, заключается в том, что она показывает глубину утверждения и привлекает читателя.',
+            'потому что большинство копирайтеров этого не используют.'
+          ]
+        },
+        {
+          type: 'p',
+          lines: ['вкратце, это показывает заголовок НАСТОЯЩИМ и ОТЛИЧНЫМ. (не "отличным!", а отличным, сечешь?)']
+        },
+        { type: 'h', text: 'Это увеличивает правдоподобность.' },
+        {
+          type: 'p',
+          lines: [
+            'По крайней мере, настолько, чтобы читатель захотел узнать больше.',
+            'В примере, который мы смотрели ранее, обещание было "может превратить обычную пенсию в $588,000 или больше... ДО того, как эта компания станет публичной!"',
+            '<em>число конкретное.</em>',
+            'В примере про крипту в 70 центов выше: "превратить небольшую сумму в $2.7 миллиона."',
+            'Делай настолько конкретно, насколько это законно возможно и не ври.'
+          ]
+        },
+        { type: 'h', text: 'посмотри на этот пример.' },
+        {
+          type: 'example',
+          text: 'Письмо эксперта по валютам Джима Рикардса с фото монет в ладони — «Привет, это Джим Рикардс с важным срочным сообщением. Взгляните на эту монету, которую я держу в руке...»'
+        },
+        {
+          type: 'p',
+          lines: [
+            'ты видишь, как глупо это выглядит?',
+            'это называется "разрыв паттерна"',
+            'люди увидят это и заинтересуются.',
+            'ты можешь написать что-то совершенно абсурдное.',
+            'затем раскрыть это так, чтобы все выглядело логично.'
+          ]
+        },
+
+        { type: 'h', id: 'c1912_u3', gold: true, text: '3. Уникальность (Unique)' },
+        {
+          type: 'p',
+          lines: [
+            'Уникальность безоговорочное.',
+            'Потому что уникальность это синоним чего-то Нового и оригинального.',
+            'Мы знаем из Эмоций Большой 4, что Новое основа сильного копи.',
+            'Если твой заголовок предлагает что-то, что читатель уже видел раньше, он не будет тратить свое драгоценное время на чтение.'
+          ]
+        },
+        { type: 'h', text: 'Подумай о нише здоровья, где диеты приходят и уходят.' },
+        {
+          type: 'p',
+          lines: [
+            'это всегда должно быть "волшебным решением"',
+            'Новые диеты будут продолжать появляться и доминировать, просто потому, что рынок этого требует.',
+            'Люди, которые не могут стабильно придерживаться диеты и заниматься спортом, всегда будут искать более легкое решение.',
+            'Это одна из вещей, которая делает "уникальное" настолько захватывающим.'
+          ]
+        },
+        {
+          type: 'p',
+          lines: [
+            'помни, человек, которого заинтересует твой заголовок, вероятно, долгое время сталкивался с этой проблемой.',
+            'так что тебе нужно предложить новое решение для него.',
+            'Взгляни на этот Заголовок:'
+          ]
+        },
+        {
+          type: 'example',
+          text: '«В то время как 99,99% американских инвесторов торгуют в дневное время... Я ВЛАДЕЮ НОЧЬЮ. Пока другие ворочаются и не могут уснуть, я совершаю тайные сделки...»'
+        },
+        {
+          type: 'p',
+          lines: [
+            'копирайтер предполагает "это что-то другое", начиная с "99,99% американских инвесторов торгуют в дневное время..."',
+            'и это заставляет читателя думать "че за хня" и продолжить чтение, потому что это триггер для его рептильного мозга.',
+            'Затем он продолжает...',
+            '"В то время как другие ворочаются и не могут уснуть..."',
+            'Это передает подтекст, что он делает что-то новое...',
+            'Он единственный, кто так делает (или хотя бы в этих 00,01%)...'
+          ]
+        },
+        { type: 'h', text: 'И это делает его Уникальным...' },
+        {
+          type: 'p',
+          lines: [
+            'Если читатель долгое время боролся за успех на фондовом рынке, этот заголовок предлагает секретные знания о Новом, Уникальном методе, о котором он никогда не слышал...',
+            '<em>Этот заголовок дает надежду, потому что он уникален.</em>',
+            '"новый уникальный метод", вот откуда сила заголовка, которая заставляет людей читать дальше.',
+            'Когда ты добавляешь что-то уникальное в свой заголовок, ты передаешь эмоцию Нового в подтексте.',
+            'Чтобы передать уникальность, просто возьми один элемент из твоего продукта или предложения и сделай ребрендинг.',
+            'например.',
+            'протокол продуктивной изоляции это по сути режим монаха, измененный.',
+            'показывает "новый протокол"',
+            'Суть в том, что... нахождение чего-то уникального в твоем предложении или товаре требует немного критического мышления.'
+          ]
+        },
+        { type: 'h', text: 'Просто Выдели Что-Нибудь' },
+        {
+          type: 'p',
+          lines: [
+            'Не ломай голову, пытаясь сделать свою идею абсолютно "революционной."',
+            'Найти что-то уникальное не так сложно.',
+            'На самом деле, это, вероятно, самая сложная часть...',
+            'Нет никакого "правильного ответа" для тебя.',
+            'Наверное это и не "выскочит перед глазами"',
+            'Потому что уникальный элемент может быть любым незначительным аспектом.',
+            'Просто в заголовке должен быть уникальный элемент, который читатель никогда прежде не видел.'
+          ]
+        },
+        { type: 'h', text: 'Легкий "хак", чтобы подумать об этом: "Первый X, который когда-либо..."' },
+        {
+          type: 'p',
+          lines: [
+            '"Первый крем для кожи, в составе которого вулканический пепел."',
+            '"Первая бизнес модель, которая действительно тебе понравится."',
+            '"Первый пошаговый протокол, который ДЕЙСТВИТЕЛЬНО изменит твою жизнь."',
+            'слово "первый" передает Новое, а Новое передает уникальность.'
+          ]
+        },
+        { type: 'h', text: 'НО НИКОГДА НЕ ИСПОЛЬЗУЙ ШАБЛОНЫ.' },
+        {
+          type: 'p',
+          lines: [
+            'не используй этот пример везде и всюду. это язык, помнишь?',
+            'на самом деле, я почти удалил этот пример из курса, боясь, что ты просто используешь его как банальный шаблон.',
+            'Этот "хак" должен заставить тебя задуматься о подтексте, который нужно передать: НОВОЕ.'
+          ]
+        },
+        {
+          type: 'p',
+          lines: [
+            'Как только ты сможешь говорить на языке копирайтинга, твои заголовки будут естественными для ТЕБЯ.',
+            'никогда не следуй шаблонам, будь аутентичным в своих словах.'
+          ]
+        },
+        { type: 'h', text: 'Подумай об этом...' },
+        {
+          type: 'p',
+          lines: [
+            'если бы ты хотел убедить меня пойти в твой любимый ресторан, ты вероятно не сказал бы:',
+            '"Как я могу сделать так, чтобы Гос заинтересовался этим рестораном?"',
+            '"первый ресторан, который дал мне две буханки хлеба перед ужином?"',
+            'Если ты будешь пытаться подгонять свой текст под строгий шаблон, это выебет твои способности..',
+            'это убьет твою способность создавать что-то Новое...',
+            'А это убьет твой успех.',
+            'Мы не собираем мебель, когда создаем заголовок...',
+            'Мы говорим на языке подтекста и эмоций...',
+            '...который также аутентичен твоему бренду.'
+          ]
+        },
+        { type: 'h', text: 'Всегда, всегда, всегда, начинай свой процесс В ПОДТЕКСТЕ.' },
+        {
+          type: 'p',
+          lines: [
+            'Подумай в уме, "Я знаю подтекст, который я должен преподать, какие слова могут сделать это наилучшим способом?"',
+            'И убедись, что у твоего заголовка есть какой-то уникальный элемент или идея в нем.'
+          ]
+        },
+
+        { type: 'h', id: 'c1912_u4', gold: true, text: '4. Полезность (Useful)' },
+        {
+          type: 'p',
+          lines: [
+            'Читателю будет все равно на твой копи, если он не почувствует, что извлечет из него что-то полезное.',
+            'Это значит, что ты уже должен знать, что твоя аудитория считает "полезным..."',
+            'Это может потребовать исследования, но ты, скорее всего, уже знаешь, чего хочет твоя аудитория.',
+            'деньги, девушки и т.д.',
+            '<em>но если ты не знаешь своего клиента и пытаешься написать что-то полезное...</em>'
+          ]
+        },
+        { type: 'h', text: 'ты хочешь знать:' },
+        {
+          type: 'list',
+          ordered: false,
+          items: [
+            'Кто твой идеальный клиент, чего он хочет, какую боль хочет избежать.',
+            'Какие темы его интересуют прямо сейчас.',
+            'Какие обещания или выгоды заставят его читать дальше.'
+          ]
+        },
+        { type: 'h', text: 'Один из подходов это напрямую предложить выгоду:' },
+        {
+          type: 'p',
+          lines: [
+            '"Заработайте деньги"',
+            '"Выглядите моложе"',
+            'и т.п...',
+            'Или ты можешь предложить информацию по определенной теме, которая сейчас интересна твоей аудитории.',
+            'Когда ты знаешь, что в данный момент волнует твоего читателя, ты можешь написать что-то, что затронет конкретную струну любопытства.',
+            'и это будет лучше, если ты когда-то сам БЫЛ клиентом мечты.',
+            'ты знаешь, чего хотела твоя младшая версия.',
+            'и ты мог бы просто написать слова для него.',
+            'что бы его зацепило?'
+          ]
+        },
+        { type: 'h', text: 'Просто Интрига НЕ равно полезность — Что мне с этого? (WIIFM)' },
+        {
+          type: 'p',
+          lines: [
+            'даже опытные копирайтеры делают эту ошибку...',
+            'Они напишут заголовок и скажут, "Что думаешь?"',
+            'ты будешь искать, искать и искать, но в итоге я спрошу, "А что мне с этого?"',
+            'И они ответят что-то вроде, "Ну, это тема, которой им действительно стоит интересоваться..."',
+            'Затем они нахмурятся и поймут что нужно, чтобы втянуть читателя в текст.',
+            'А великие копирайтеры и так знают, что одной интриги недостаточно.',
+            'Как только им указывают на эту ошибку, копирайтеры тут же возвращаются к чертежной доске без возражений.'
+          ]
+        },
+        { type: 'h', text: 'Помни, каждый хочет знать "Что мне с этого?"' },
+        {
+          type: 'p',
+          lines: [
+            'Твой заголовок должен быть полезен читателю.',
+            'Если человек видит заголовок, который гласит: "Мы Проскочили!"',
+            'Это крутой, интригующий заголовок... <em>Проскочили куда???</em>',
+            'Они могут считать его ОЧЕНЬ интригующим.',
+            'но они не кликнут на него, потому что в этом нет смысла.',
+            'это может быть обычная история о том, как ты куда-то проскочил.',
+            'или это может быть про то, как ты пробрался к какому-то секретному инсайду, с которым хочешь поделиться.',
+            'но если читатель не знает этого из заголовка...',
+            'он не кликнет.',
+            'просто интрига недостаточна.',
+            'Это Все Складывается Воедино'
+          ]
+        },
+
+        { type: 'h', id: 'c1912_end', gold: true, text: 'Но сейчас, в этом гайде... Прямо перед тобой.' },
+        {
+          type: 'p',
+          lines: [
+            'У тебя есть все инструменты, чтобы разбирать заголовки вроде этого и понимать, что они на самом деле передают.',
+            'Язык копирайтинга это прямая связь с эмоциональными триггерами читателя.',
+            'Язык передается исключительно через подтекст.',
+            'Все, что тебе нужно делать это сосредоточиться на Большой 4 NESB.',
+            'Ты уже видел, как копирайтер может передавать Новое, Легкое, Безопасное и Большое разными дикими способами.',
+            'Ты видел, что "слова" не имеют значения...'
+          ]
+        },
+        { type: 'h', text: 'Только то, что подразумевают слова.' },
+        {
+          type: 'p',
+          lines: [
+            'Поэтому, я изо всех сил пытаюсь не говорить тебе что писать...',
+            'Потому что я хочу, чтобы ТЫ развивал свою способность копирайтинга до того результата, где ты знаешь, что ты передаешь Легкое просто говоря что-то типо...',
+            '"тебе не нужно..."',
+            '"даже ёбик может это сделать"',
+            'это то, что должен показывать ПОДТЕКСТ, помни это.'
+          ]
+        },
+        { type: 'h', text: 'Теперь Ты Будешь Знать...' },
+        {
+          type: 'p',
+          lines: [
+            'Продвигаясь вперед, ты сможешь быстро определить, выполняет ли заголовок свою задачу.',
+            'И ты сможешь бинджить сотни заголовков таким образом...',
+            'Раскрывая скрытые паттерны, которые делают лучшие из них такими успешными.',
+            'Теперь, когда ты знаешь, какие элементы должны быть переданы через язык копирайтинга, ты сможешь быстро составить свои собственные заголовки.',
+            'И я не сказал тебе ни единого слова, что именно писать...',
+            'Потому что дело не в том, что ты говоришь, а в том, что ты передаешь.',
+            'Когда ты понимаешь, что должен передать срочность... слова придут естественно.',
+            'И это будет все более и более естественно, чем больше копи ты напишешь.',
+            'Ты начнешь распознавать общие паттерны, как другие авторы передают срочность.',
+            'То же самое произойдет, когда ты будешь знать, что нужно передать уникальность: слова придут естественно.'
+          ]
+        },
+        {
+          type: 'p',
+          lines: [
+            'Ты знаешь, что нужно передать ультраспецифичность...',
+            'Слова придут естественно.',
+            'Ты знаешь, что нужно передать полезность... и угадай что?',
+            'Слова придут естественно.',
+            'И совсем скоро, продвигаясь по остальной части этого курса...',
+            'Ты сможешь перейти от написания заголовков к созданию ПОЛНОЦЕННОГО копи.',
+            'потому что именно этому я тебя учу.',
+            'Мощному общению на языке копирайтинга с легкостью.',
+            'Ты увидишь, что практически каждая строка в успешном копи выполняет свою задачу.',
+            'И как только ты научишься переводить подтекст из слов...',
+            'Ты сможешь "видеть матрицу"',
+            'Впервые в жизни ты будешь говорить на одном языке с лучшими копирайтерами мира.',
+            'Ты станешь неудержимым.'
+          ]
+        }
+      ]
+    },
+
+    /* ===================== TAB 3: БРЕНД ===================== */
+    {
+      id: 'b2102',
+      tab: 'brand',
+      num: '21.02',
+      tag: 'Ступень 21 · Урок 2',
+      readTime: '5 мин',
+      linkedDay: { id: 'day6', label: 'Связан с Днём 6' },
+      title: 'Как всегда быть аутентичным',
+      subtitle: '5 правил аутентичности, тактика «Мы против них», честность о недостатках и желаниях.',
+      toc: [
+        { id: 'b2102_intro', label: 'Зачем аутентичность' },
+        { id: 'b2102_1', label: '1. Говори как хочешь' },
+        { id: 'b2102_2', label: '2. Будь правдивым' },
+        { id: 'b2102_3', label: '3. Смелые убеждения' },
+        { id: 'b2102_4', label: '4. Неуверенности' },
+        { id: 'b2102_5', label: '5. Настоящие желания' },
+        { id: 'b2102_end', label: 'Итог' }
+      ],
+      blocks: [
+        { type: 'h', id: 'b2102_intro', text: 'КАК ВСЕГДА БЫТЬ АУТЕНТИЧНЫМ.' },
+        {
+          type: 'p',
+          lines: [
+            'быть аутентичным это очень важно.',
+            'не пытаться впечатлить кого-то каким-то модным стилем речи или письма или одежды это важно и мужественно.',
+            'потому что женское значит то, что меняется',
+            'мужественность значит неподвижность.',
+            'также с бизнес стороны, аутентичность это важно, потому что твои настоящие фанаты придут к тебе, из того как ты пишешь, как ты говоришь.',
+            'это будет отзываться в них, и они подумают "о ебать, этот парень говорит примерно как я, он настоящий человек"',
+            'потому что еще раз, весь личный бренд это просто попытка показать что ты реально настоящий человек.'
+          ]
+        },
+        { type: 'h', gold: true, text: 'КАК ОСТАВАТЬСЯ АУТЕНТИЧНЫМ.' },
+
+        { type: 'h', id: 'b2102_1', text: '1. ВСЕГДА ГОВОРИ КАК ТЫ ХОЧЕШЬ ГОВОРИТЬ.' },
+        {
+          type: 'p',
+          lines: [
+            'когда ты говоришь на камеру, или пишешь, ты не обращаешься к группе формальных джентльменов.',
+            'потому что в обоих этих сценариях будут такие же как ты люди потребляющие контент.',
+            'ты скорее всего помогаешь людям с их проблемами, с которыми твое молодое я сталкивалось.',
+            'так что когда ты пишешь советы или говоришь, просто представляй что ты говоришь со своим молодым я.'
+          ]
+        },
+        {
+          type: 'p',
+          lines: [
+            'и также никогда не говори "вы, ребята", всегда обращайся как к одному человеку.',
+            'в моем контенте я часто вставляю "брат", как будто я говорю только с одним человеком.',
+            'это заставляет читателя чувствовать себя намного более адресованным, вместо "вы люди" или типо того.',
+            'но следующая секция об этом.',
+            '<strong>всегда оставайся аутентичным в своей речи, и делай это так, чтобы твое молодое я понимало.</strong>'
+          ]
+        },
+
+        { type: 'h', id: 'b2102_2', text: '2. ВСЕГДА БУДЬ ПРАВДИВЫМ.' },
+        {
+          type: 'p',
+          lines: [
+            'никто не идеальный человек, который никогда не пропускает твит или загрузку.',
+            'это то же самое в реальной жизни, если бы была какая-то встреча на которую я не хотел идти.',
+            'представь я звоню тебе и говорю, приезидент умер брат я не могу прийти.',
+            'ты очевидно поймешь что я вру.',
+            'но даже если я сказал бы что-то типа брат у меня встреча я не могу прийти.',
+            'все равно выглядел бы фейково.',
+            'но если бы я реально сказал что-то вроде "честно брат, я сегодня не в настроении, приду в другой раз"',
+            'ты бы намного больше уважал меня.',
+            'хоть это и все еще странно отменять уже назначенные встречи как мужчине.',
+            'ты понял суть, всегда оставайся правдивым с собой и со всеми вокруг.'
+          ]
+        },
+
+        { type: 'h', id: 'b2102_3', text: '3. БУДЬ УВЕРЕННЫМ И СМЕЛЫМ В СВОИХ УБЕЖДЕНИЯХ.' },
+        {
+          type: 'p',
+          lines: [
+            'если ты уверен что существует 2 пола.',
+            'что и есть.',
+            'ты остаешься в этом убеждении, потому что эти феминистские чудики не меняют тебя потому что нам на них плевать, так ведь.',
+            'я только что высказал убеждение в котором уверен, и использовал тактику убеждения МЫ ПРОТИВ НИХ.',
+            'теперь ты автоматически больше меня любишь.',
+            'потому что я знаю что ты не любишь этих странных гей феминисток и что есть 2 пола.',
+            'у тебя есть сильное смелое убеждение, которое коррелирует с моим.',
+            'и у тебя те же "враги" что и у меня.',
+            'теперь мы в одной команде.',
+            'представь я сказал бы что-то типа, "ну я думаю может быть 400 гендеров я не знаю я просто считаю что их 2"',
+            'ты бы подумал ну ок этот парень немного ссыкун.',
+            'ты должен быть смелым и уверенным в своих убеждениях.',
+            'потому что ты привлечешь людей с такими же убеждениями как у тебя',
+            'и избавишься от людей у которых нет таких убеждений как у тебя.',
+            'так что это уин уин, может обидеть чьи-то чувства, но и похуй.',
+            'например если ты считаешь что качаться это ебантяйство и нужно заниматься боксом, тогда выскажи это убеждение и ты привлечешь других боксеров с такими же убеждениями, и ты также только что внедрил еще одно МЫ ПРОТИВ НИХ.'
+          ]
+        },
+
+        { type: 'h', id: 'b2102_4', text: '4. НЕ ВРИ О СВОИХ НЕУВЕРЕННОСТЯХ.' },
+        {
+          type: 'p',
+          lines: [
+            'если ты не уверен в чем-то, может это твои прыщи, может это жир на теле (просто сбрось его брат)',
+            'ты не должен говорить да брат мне похуй и все такое, потому что если ты всегда остаешься честным и правдивым как я сказал раньше.',
+            'другие люди с такими же проблемами как у тебя отзовутся.',
+            'и они увидят парня со смирением, который реально признает и говорит что у него есть недостатки.',
+            'еще раз, просто доказывая что ты настоящий человек, вот и все что есть личный бренд.',
+            'ты привлечешь больше таких же людей как ты.'
+          ]
+        },
+
+        { type: 'h', id: 'b2102_5', text: '5. ВСЕГДА ГОВОРИ СВОИ НАСТОЯЩИЕ ЖЕЛАНИЯ.' },
+        {
+          type: 'p',
+          lines: [
+            'у всех есть темные желания так ведь?',
+            'может ты реально хочешь иметь 10 женщин сразу которые все глубоко тебе подчиняются.',
+            'и может ты подавляешь это желание потому что боишься что подумают другие.',
+            'или может ты просто хочешь одну любящую жену, ты можешь подавлять это потому что это слишком нормализовано быть сутенером и все такое.',
+            'но если ты никогда не правдив насчет своих желаний, то ты ссыкун.',
+            'и ты показываешь всем что ты ссыкун.',
+            'если ты высказываешь свои настоящие желания в ютуб видео, твиттер посте, да конечно у тебя будут какие-то странные челы оставлять плохие комменты (люди которые это делают у них реально нет ничего лучше в жизни чем писать хуевые комменты)',
+            'но самое главное. ты привлечешь парней с тем же желанием и миссией как у тебя, возвращаясь к пещерным дням брат, теперь у тебя есть братья на том же пути которых ты можешь вести по пути и зарабатывать на этом деньги.'
+          ]
+        },
+
+        {
+          type: 'callout',
+          id: 'b2102_end',
+          title: 'ИТОГ',
+          lines: [
+            '• ГОВОРИ АУТЕНТИЧНО',
+            '• БУДЬ ПРАВДИВ',
+            '• ПОКАЗЫВАЙ АУТЕНТИЧНЫЕ УБЕЖДЕНИЯ',
+            '• ПОКАЗЫВАЙ АУТЕНТИЧНЫЕ НЕДОСТАТКИ',
+            '• ГОВОРИ АУТЕНТИЧНО О СВОИХ ЖЕЛАНИЯХ.'
+          ]
+        }
+      ]
+    },
+
+    {
+      id: 'b2103',
+      tab: 'brand',
+      num: '21.03',
+      tag: 'Ступень 21 · Урок 3',
+      readTime: '2 мин',
+      linkedDay: { id: 'day4', label: 'Связан с Днём 4' },
+      title: 'Разговаривай с зрителем / читателем правильно',
+      subtitle: 'Формат 1-на-1 как коучинг-звонок и правило обращения к своему молодому я.',
+      blocks: [
+        { type: 'h', text: 'РАЗГОВАРИВАЙ С ЗРИТЕЛЕМ/ ЧИТАТЕЛЕМ ПРАВИЛЬНО.' },
+        {
+          type: 'p',
+          lines: [
+            'никогда не будь как эти ютуберы которые говорят типа привет ребята сегодня мы делаем эту хуйню.',
+            'вместо этого ты называешь их брат, ты называешь их бро, как будто у вас близкие тет а тет отношения.'
+          ]
+        },
+        {
+          type: 'p',
+          lines: [
+            'потому что ты можешь представить это брат.',
+            'почему ты думаешь 1-1 коучинг звонки такие дорогие.',
+            'потому что ты получаешь разговор 1-1',
+            'представь ты внедряешь это в свои посты, свой контент.',
+            'ты только что сделал ценность своего контента в 100 раз выше.',
+            'твои видео, посты как коучинг звонок брат.',
+            'это лучшая техника.'
+          ]
+        },
+        { type: 'h', text: 'ГОВОРИ С НИМИ КАК С ЧЕЛОВЕКОМ.' },
+        {
+          type: 'p',
+          lines: [
+            'представь будто это настоящий разговор.',
+            'я говорил это много раз.',
+            '"но мы это уже знаем"',
+            '"существует 2 пола но мы это уже знаем брат"',
+            'или задай им вопрос, даже риторический "помог ли тебе этот совет брат?"',
+            'даже если это в посте или в видео брат, просто делай эту хуйню доверься мне, ты получишь в 100 раз больше настоящих фанатов / подписчиков.'
+          ]
+        },
+        {
+          type: 'callout',
+          title: 'лучший совет который я могу дать',
+          lines: [
+            'ТЫ НЕ ГОВОРИШЬ С ГРУППОЙ ФОРМАЛЬНЫХ ЛЮДЕЙ',
+            'ТЫ ГОВОРИШЬ С СВОИМ МОЛОДЫМ Я ПРОХОДЯЩИМ ЧЕРЕЗ ЭТУ ПРОБЛЕМУ'
+          ]
+        },
+        {
+          type: 'p',
+          lines: [
+            'когда ты пишешь/говоришь, просто представляй что ты помогаешь ему, одному конкретному человеку, будь аутентичен, оставайся настоящим.'
+          ]
+        }
+      ]
+    }
+  ];
+
+  /* =========================================================
+     CHEATSHEETS DATA (TAB 4)
+     ========================================================= */
+  const CHEATSHEETS = [
+    {
+      id: 'cs1',
+      tag: 'День 2 · День 6',
+      title: '1. 3 Крючка внимания + Главный крючок',
+      points: [
+        '<strong>Дофамин бьёт на сигнал ожидания</strong>, а не на саму награду (уведомление приятнее сообщения, таймер сильнее скидки).',
+        '<strong>Желание</strong> — показывают версию тебя, которой ты станешь.',
+        '<strong>Страх</strong> — показывают, что ты потеряешь.',
+        '<strong>Любопытство</strong> — показывают половину и прячут вторую («завтра ты узнаешь...»).',
+        '<strong>Самый сильный крючок (День 6) — Личность:</strong> люди покупают не вещь, а того, кем станут, когда вещь будет у них. Вещь — это пропуск.'
+      ],
+      links: [
+        { id: 'day2', label: 'День 2. крючок' },
+        { id: 'day6', label: 'День 6. зеркало' }
+      ]
+    },
+    {
+      id: 'cs2',
+      tag: 'День 4',
+      title: '2. 3 Уровня аудитории',
+      points: [
+        '<strong>1-й уровень</strong> — не знает, что у него есть проблема. Его будят: <em>«почему ты устаешь, даже когда ничего не делаешь?»</em>.',
+        '<strong>2-й уровень</strong> — знает проблему, но не знает решения. Показываем выход: <em>«вот что на самом деле сбивает тебе сон»</em>.',
+        '<strong>3-й уровень</strong> — знает решение, но не знает, почему именно ты. Показываем отличие: <em>«вот чем мой способ отличается»</em>.',
+        '<strong>Ошибка новичков:</strong> продавать в лоб 3-му уровню («вот продукт, купи»), когда вокруг сидят 1-е. Сообщение для всех не цепляет никого.'
+      ],
+      links: [
+        { id: 'day4', label: 'День 4. сортировка' }
+      ]
+    },
+    {
+      id: 'cs3',
+      tag: 'День 5',
+      title: '3. 4 Элемента продающего письма',
+      points: [
+        '<strong>1) Выгода с первых строк:</strong> он сразу понимает, что получит. Не кто ты, а что будет у него.',
+        '<strong>2) Опережение сомнения:</strong> сам называешь главное возражение раньше него (<em>«ты думаешь, что это дорого. вот почему нет»</em>).',
+        '<strong>3) Один крючок со 2-го дня:</strong> желание, страх или любопытство — один, а не все сразу.',
+        '<strong>4) Одно конкретное действие:</strong> не «пиши, если что», а <em>«ответь да, и завтра я привезу»</em>.',
+        '<strong>Проверка:</strong> прочитай вслух — где споткнулся, перепиши.'
+      ],
+      links: [
+        { id: 'day5', label: 'День 5. письмо' }
+      ]
+    },
+    {
+      id: 'cs4',
+      tag: 'Урок 19.12',
+      title: '4. Формула заголовка 4U (Марк Форд)',
+      points: [
+        '<strong>Urgent (Срочность):</strong> ограниченное время, дата, «ДО того как...», FOMO (двоюродный брат срочности). Самый простой элемент, можно убрать, если есть остальные три.',
+        '<strong>Unique (Уникальность):</strong> синоним Нового; ребрендинг одного элемента («протокол продуктивной изоляции»); хак «Первый X, который...», но без шаблонов!',
+        '<strong>Useful (Полезность / WIIFM):</strong> ответ на «Что мне с этого?». Одной интриги («Мы Проскочили!») недостаточно — человек не кликнет.',
+        '<strong>Ultra-Specific (Ультраспецифичность):</strong> странные числа ($10,251; 12,5 лет; 251%), скорость («трехсекундный прием»), разрыв паттерна — резко повышает правдоподобность.',
+        '<strong>Правило:</strong> если в заголовке отсутствуют 2 и более элемента из 4U, он вряд ли привлечёт внимание.'
+      ],
+      links: [
+        { id: 'c1912', label: 'Урок 19.12 · 4U' }
+      ]
+    },
+    {
+      id: 'cs5',
+      tag: 'Уроки 19.11 · 19.12',
+      title: '5. Большая 4 NESB + 4 Раздела копи',
+      points: [
+        '<strong>Большая 4 NESB</strong> (вплетать практически в каждую строку через подтекст): <strong>Н</strong>овое · <strong>Л</strong>ёгкое («тебе не нужно...», «даже ёбик сможет») · <strong>Б</strong>езопасное · <strong>Б</strong>ольшое.',
+        '<strong>Порядок продажи критичен</strong> (как «Красное яблоко» vs «Яблоко красное» — перепутаешь порядок, потеряешь скептичного читателя).',
+        '<strong>4 раздела копи:</strong> 1. Заголовок → 2. Введение → 3. Основная часть → 4. Предложение.'
+      ],
+      links: [
+        { id: 'c1911', label: 'Урок 19.11 · Порядок' },
+        { id: 'c1912', label: 'Урок 19.12 · Заголовок' }
+      ]
+    },
+    {
+      id: 'cs6',
+      tag: 'Уроки 19.01 · 19.04',
+      title: '6. Активное чтение и Бинджинг',
+      points: [
+        '<strong>Копирайтинг — это язык эмоций и подтекста</strong>, а не сборка мебели по шаблонам. Осваивается через форсированное повторение, как испанский.',
+        '<strong>Не читай книги про копирайтинг — читай сам копирайтинг.</strong> Правило: 1 отрывок копи в день активно, с ручкой в руке.',
+        '<strong>Бинджинг (залпом):</strong> как два сезона «Ходячих мертвецов» подряд — начинаешь видеть повторяющиеся паттерны и «видеть матрицу».',
+        '<strong>Нужен декодер:</strong> бинджинг чужого языка бесполезен без переводчика подтекста.'
+      ],
+      links: [
+        { id: 'c1901', label: 'Урок 19.01 · Язык' },
+        { id: 'c1904', label: 'Урок 19.04 · Активное чтение' }
+      ]
+    },
+    {
+      id: 'cs7',
+      tag: 'Уроки 21.02 · 21.03',
+      title: '7. Личный бренд и подача 1-на-1',
+      points: [
+        '<strong>5 столпов аутентичности:</strong> 1) Говори как хочешь · 2) Будь правдивым (без фейковых отмазок) · 3) Будь смелым в убеждениях · 4) Не ври о неуверенностях · 5) Говори о настоящих желаниях.',
+        '<strong>Тактика «МЫ ПРОТИВ НИХ»:</strong> смелое убеждение притягивает «своих» с общими «врагами» и отсекает чужих (win-win).',
+        '<strong>Подача 1-на-1:</strong> никогда «привет, ребята» — обращайся к одному («брат»), как на дорогом коучинг-звонке.',
+        '<strong>Главное правило:</strong> ты говоришь со своим молодым я, проходящим через эту проблему.'
+      ],
+      links: [
+        { id: 'b2102', label: 'Урок 21.02 · Аутентичность' },
+        { id: 'b2103', label: 'Урок 21.03 · Подача 1-на-1' }
+      ]
+    }
+  ];
+
+  /* =========================================================
+     STORAGE & STATE MANAGEMENT (Safe try/catch)
+     ========================================================= */
+  const STORAGE_KEYS = {
+    completed: 'orden_slavy_completed_v1',
+    tasks: 'orden_slavy_tasks_v1',
+    notes: 'orden_slavy_notes_v1',
+    prefs: 'orden_slavy_prefs_v1'
+  };
+
+  function safeLoad(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function safeSave(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch (e) {}
+  }
+
+  const state = {
+    activeTab: 'days',
+    activeLessonId: null,
+    cheatSubtab: 'frameworks', // 'frameworks' | 'tracker'
+    history: [], // stack of { tab, lessonId }
+    completed: safeLoad(STORAGE_KEYS.completed, {}),
+    tasks: safeLoad(STORAGE_KEYS.tasks, {}),
+    notes: safeLoad(STORAGE_KEYS.notes, {}),
+    prefs: Object.assign({ theme: 'dark', size: 'm', lh: 'm' }, safeLoad(STORAGE_KEYS.prefs, {})),
+    openAccordions: { cs1: true },
+    resetArmed: false
+  };
+
+  /* =========================================================
+     DOM REFERENCES & HELPERS
+     ========================================================= */
+  const $app = document.getElementById('app');
+  const $headerLeft = document.getElementById('headerLeft');
+  const $globalProgressFill = document.getElementById('globalProgressFill');
+  const $bottomNav = document.getElementById('bottomNav');
+  const $searchModal = document.getElementById('searchModal');
+  const $searchInput = document.getElementById('searchInput');
+  const $searchResults = document.getElementById('searchResults');
+  const $settingsModal = document.getElementById('settingsModal');
+  const $toast = document.getElementById('toast');
+
+  let toastTimer = null;
+  function showToast(msg) {
+    $toast.textContent = msg;
+    $toast.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      $toast.classList.remove('is-visible');
+    }, 2200);
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function getLessonById(id) {
+    return LESSONS.find(l => l.id === id);
+  }
+
+  function getLessonsByTab(tab) {
+    return LESSONS.filter(l => l.tab === tab);
+  }
+
+  function getProgressPercent() {
+    const done = LESSONS.filter(l => state.completed[l.id]).length;
+    return Math.round((done / LESSONS.length) * 100);
+  }
+
+  function applyPrefs() {
+    const html = document.documentElement;
+    html.setAttribute('data-theme', state.prefs.theme);
+    html.setAttribute('data-size', state.prefs.size);
+    html.setAttribute('data-lh', state.prefs.lh);
+
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', state.prefs.theme === 'oled' ? '#000000' : state.prefs.theme === 'light' ? '#F6F4EF' : '#0B0B0D');
+    }
+
+    syncSettingsButtons();
+  }
+
+  function syncSettingsButtons() {
+    document.querySelectorAll('#themeOpts .opt-btn').forEach(b => {
+      b.classList.toggle('is-active', b.dataset.val === state.prefs.theme);
+    });
+    document.querySelectorAll('#sizeOpts .opt-btn').forEach(b => {
+      b.classList.toggle('is-active', b.dataset.val === state.prefs.size);
+    });
+    document.querySelectorAll('#lhOpts .opt-btn').forEach(b => {
+      b.classList.toggle('is-active', b.dataset.val === state.prefs.lh);
+    });
+  }
+
+  /* =========================================================
+     NAVIGATION
+     ========================================================= */
+  function openTab(tab, pushHistory = false) {
+    if (pushHistory && (state.activeTab !== tab || state.activeLessonId !== null)) {
+      state.history.push({ tab: state.activeTab, lessonId: state.activeLessonId });
+    } else if (!pushHistory) {
+      state.history = [];
+    }
+    state.activeTab = tab;
+    state.activeLessonId = null;
+    render();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function openLesson(lessonId, pushHistory = true) {
+    const lesson = getLessonById(lessonId);
+    if (!lesson) return;
+    if (pushHistory) {
+      state.history.push({ tab: state.activeTab, lessonId: state.activeLessonId });
+    }
+    state.activeTab = lesson.tab;
+    state.activeLessonId = lessonId;
+    render();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function goBack() {
+    if (state.history.length > 0) {
+      const prev = state.history.pop();
+      state.activeTab = prev.tab;
+      state.activeLessonId = prev.lessonId;
+    } else {
+      state.activeLessonId = null;
+    }
+    render();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  /* =========================================================
+     RENDERING: HEADER & BOTTOM NAV
+     ========================================================= */
+  function renderChrome() {
+    const pct = getProgressPercent();
+    $globalProgressFill.style.width = pct + '%';
+
+    if (state.activeLessonId) {
+      const lesson = getLessonById(state.activeLessonId);
+      const prevEntry = state.history.length > 0 ? state.history[state.history.length - 1] : null;
+      let backLabel = 'Назад';
+      if (prevEntry && prevEntry.lessonId) {
+        const prevLesson = getLessonById(prevEntry.lessonId);
+        if (prevLesson) {
+          backLabel = prevLesson.tab === 'days' ? (prevLesson.id === 'day0' ? 'Вступление' : 'День ' + Number(prevLesson.num)) : prevLesson.num;
+        }
+      }
+      $headerLeft.innerHTML = `
+        <button class="back-btn" id="headerBackBtn">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>${escapeHtml(backLabel)}</span>
+        </button>
+        <span class="header-lesson-crumb">${escapeHtml(lesson ? lesson.title : '')}</span>
+      `;
+      document.getElementById('headerBackBtn').addEventListener('click', goBack);
+    } else {
+      $headerLeft.innerHTML = `
+        <div class="brand-wrap">
+          <div class="brand-mark">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <span class="brand-title">ОРДЕН СЛАВЫ</span>
+          <span class="progress-pill">${pct}%</span>
+        </div>
+      `;
+    }
+
+    $bottomNav.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.classList.toggle('is-active', btn.dataset.tab === state.activeTab);
+    });
+  }
+
+  /* =========================================================
+     RENDERING: SECTION LISTS
+     ========================================================= */
+  function renderSectionList(tab) {
+    const info = SECTIONS[tab];
+    const items = getLessonsByTab(tab);
+    const doneCount = items.filter(l => state.completed[l.id]).length;
+    const pct = items.length ? Math.round((doneCount / items.length) * 100) : 0;
+
+    let cardsHtml = items.map(lesson => {
+      const isDone = !!state.completed[lesson.id];
+      const hasNote = !!(state.notes[lesson.id] && state.notes[lesson.id].trim());
+      let taskStatHtml = '';
+      if (lesson.tasks && lesson.tasks.length) {
+        const tDone = lesson.tasks.filter(t => state.tasks[t.id]).length;
+        taskStatHtml = `<span class="card-meta-item">✓ Задания: ${tDone}/${lesson.tasks.length}</span>`;
+      }
+      return `
+        <button class="lesson-card ${isDone ? 'is-done' : ''}" data-open-lesson="${lesson.id}">
+          <div class="card-num">${isDone ? '✓' : escapeHtml(lesson.num)}</div>
+          <div class="card-body">
+            <div class="card-top-row">
+              <span class="card-tag">${escapeHtml(lesson.tag)}</span>
+              ${isDone ? '<span class="card-status-done">Пройдено</span>' : ''}
+            </div>
+            <h3 class="card-title">${escapeHtml(lesson.title)}</h3>
+            <p class="card-sub">${escapeHtml(lesson.subtitle)}</p>
+            <div class="card-meta-row">
+              <span class="card-meta-item">◷ ${escapeHtml(lesson.readTime)}</span>
+              ${taskStatHtml}
+              ${hasNote ? '<span class="card-meta-item" style="color:var(--accent)">✎ Заметка</span>' : ''}
+            </div>
+          </div>
+          <svg class="card-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      `;
+    }).join('');
+
+    $app.innerHTML = `
+      <div class="view-fade">
+        <div class="section-hero">
+          <p class="section-eyebrow">${escapeHtml(info.eyebrow)}</p>
+          <h1 class="section-title">${escapeHtml(info.title)}</h1>
+          <p class="section-desc">${escapeHtml(info.desc)}</p>
+          <div class="section-stats">
+            <span class="stats-label">Прогресс раздела</span>
+            <div class="mini-bar"><div class="mini-bar-fill" style="width:${pct}%"></div></div>
+            <span class="stats-val">${doneCount} / ${items.length}</span>
+          </div>
+        </div>
+        <div class="lesson-list">${cardsHtml}</div>
+      </div>
+    `;
+
+    $app.querySelectorAll('[data-open-lesson]').forEach(btn => {
+      btn.addEventListener('click', () => openLesson(btn.dataset.openLesson, true));
+    });
+  }
+
+  /* =========================================================
+     RENDERING: BLOCKS INSIDE READER
+     ========================================================= */
+  function renderBlocksHtml(blocks) {
+    if (!blocks || !blocks.length) return '';
+    return blocks.map(b => {
+      const idAttr = b.id ? ` id="${b.id}"` : '';
+      if (b.type === 'order') {
+        return `
+          <div class="block-order"${idAttr}>
+            <p class="order-label">Приказ на сегодня</p>
+            <p class="order-text">${escapeHtml(b.text)}</p>
+          </div>
+        `;
+      }
+      if (b.type === 'h') {
+        return `<h2 class="block-h ${b.gold ? 'block-h-gold' : ''}"${idAttr}>${escapeHtml(b.text)}</h2>`;
+      }
+      if (b.type === 'p') {
+        const inner = b.lines.map(l => `<span class="line">${l}</span>`).join('');
+        return `<p class="block-p"${idAttr}>${inner}</p>`;
+      }
+      if (b.type === 'list') {
+        const itemsHtml = b.items.map((item, idx) => `
+          <li>
+            <span class="list-bullet">${b.ordered ? (idx + 1) + '.' : '•'}</span>
+            <span>${item}</span>
+          </li>
+        `).join('');
+        return `<ul class="block-list"${idAttr}>${itemsHtml}</ul>`;
+      }
+      if (b.type === 'example') {
+        return `
+          <div class="block-example"${idAttr}>
+            <span class="example-badge">ПРИМЕР</span>
+            <p class="example-text">${escapeHtml(b.text)}</p>
+          </div>
+        `;
+      }
+      if (b.type === 'quote') {
+        const inner = b.lines.map(l => `<span class="line">${l}</span>`).join('');
+        return `<blockquote class="block-quote"${idAttr}>${inner}</blockquote>`;
+      }
+      if (b.type === 'callout') {
+        const inner = b.lines.map(l => `<span class="line">${escapeHtml(l)}</span>`).join('');
+        return `
+          <div class="block-callout"${idAttr}>
+            <p class="callout-title">${escapeHtml(b.title)}</p>
+            <p class="callout-body">${inner}</p>
+          </div>
+        `;
+      }
+      if (b.type === 'sign') {
+        return `<p class="block-sign"${idAttr}>${escapeHtml(b.text)}</p>`;
+      }
+      return '';
+    }).join('');
+  }
+
+  /* =========================================================
+     RENDERING: LESSON READER VIEW
+     ========================================================= */
+  function renderLessonReader(lessonId) {
+    const lesson = getLessonById(lessonId);
+    if (!lesson) {
+      openTab('days');
+      return;
+    }
+
+    const tabLessons = getLessonsByTab(lesson.tab);
+    const idx = tabLessons.findIndex(l => l.id === lesson.id);
+    const prevLesson = idx > 0 ? tabLessons[idx - 1] : null;
+    const nextLesson = idx < tabLessons.length - 1 ? tabLessons[idx + 1] : null;
+    const isDone = !!state.completed[lesson.id];
+
+    // Collapsible TOC
+    let tocHtml = '';
+    if (lesson.toc && lesson.toc.length) {
+      const pills = lesson.toc.map(t => `<button class="toc-pill" data-anchor="${t.id}">${escapeHtml(t.label)}</button>`).join('');
+      tocHtml = `
+        <div class="toc-box" id="tocBox">
+          <button class="toc-toggle" id="tocToggleBtn">
+            <span class="toc-toggle-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              <span>Оглавление урока (${lesson.toc.length})</span>
+            </span>
+            <svg class="toc-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="toc-list">${pills}</div>
+        </div>
+      `;
+    }
+
+    // Tasks & Notes
+    let taskHtml = '';
+    const noteText = state.notes[lesson.id] || '';
+    const hasNote = noteText.trim().length > 0;
+
+    if (lesson.tasks && lesson.tasks.length) {
+      const checkedCount = lesson.tasks.filter(t => state.tasks[t.id]).length;
+      const itemsHtml = lesson.tasks.map(t => {
+        const checked = !!state.tasks[t.id];
+        return `
+          <button class="task-item ${checked ? 'is-checked' : ''}" data-task-id="${t.id}">
+            <span class="task-box">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <span class="task-text">${escapeHtml(t.text)}</span>
+          </button>
+        `;
+      }).join('');
+
+      taskHtml = `
+        <div class="task-card">
+          <div class="task-card-header">
+            <span class="task-card-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <span>Задание</span>
+            </span>
+            <span class="task-counter" id="lessonTaskCounter">${checkedCount} / ${lesson.tasks.length}</span>
+          </div>
+          <div class="task-items">${itemsHtml}</div>
+          <div class="notes-wrap ${hasNote ? 'is-open' : ''}" id="notesWrap">
+            <button class="notes-toggle" id="notesToggleBtn">
+              <span class="notes-toggle-left">
+                <span>✎ Мои заметки к дню</span>
+                ${hasNote ? '<span class="notes-dot"></span>' : ''}
+              </span>
+              <span style="font-size:12px;color:var(--text-muted)">${hasNote ? 'Свернуть' : 'Открыть'}</span>
+            </button>
+            <div class="notes-body">
+              <textarea class="notes-textarea" id="lessonNoteArea" placeholder="Запиши сюда экранное время, пойманные крючки, портрет клиента или мысли по уроку...">${escapeHtml(noteText)}</textarea>
+              <div class="notes-status">
+                <span>Хранится локально в браузере</span>
+                <span id="noteSaveHint">Сохранено</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    } else {
+      // Notes block even for Copywriting & Brand lessons
+      taskHtml = `
+        <div class="task-card" style="padding:12px 16px;">
+          <div class="notes-wrap ${hasNote ? 'is-open' : ''}" id="notesWrap" style="margin-top:0;border-top:none;padding-top:0;">
+            <button class="notes-toggle" id="notesToggleBtn">
+              <span class="notes-toggle-left">
+                <span>✎ Мои заметки к уроку</span>
+                ${hasNote ? '<span class="notes-dot"></span>' : ''}
+              </span>
+              <span style="font-size:12px;color:var(--text-muted)">${hasNote ? 'Свернуть' : 'Добавить'}</span>
+            </button>
+            <div class="notes-body">
+              <textarea class="notes-textarea" id="lessonNoteArea" placeholder="Запиши инсайты, разобранные паттерны или идеи для заголовков...">${escapeHtml(noteText)}</textarea>
+              <div class="notes-status">
+                <span>Хранится локально в браузере</span>
+                <span id="noteSaveHint">Сохранено</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // After tasks note (e.g. Day 3 "20 минут..." or Day 6 honest question)
+    let afterTasksHtml = '';
+    if (lesson.afterTasksNote) {
+      const lines = lesson.afterTasksNote.split('\n').map(l => `<span class="line">${escapeHtml(l)}</span>`).join('');
+      afterTasksHtml = `<p class="block-p">${lines}</p>`;
+    }
+
+    // Hands Link Card
+    let handsHtml = '';
+    if (lesson.hands) {
+      handsHtml = `
+        <button class="hands-card" id="handsLinkBtn" data-target="${lesson.hands.lessonId}">
+          <div>
+            <div class="hands-label">Руки · Урок Ордена</div>
+            <div class="hands-sub">${escapeHtml(lesson.hands.sub)}</div>
+            <div class="hands-title">${escapeHtml(lesson.hands.title)}</div>
+          </div>
+          <div class="hands-go">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </div>
+        </button>
+      `;
+    }
+
+    const linkedDayBadge = lesson.linkedDay
+      ? `<button class="badge-link" id="linkedDayBtn" data-target="${lesson.linkedDay.id}">↗ ${escapeHtml(lesson.linkedDay.label)}</button>`
+      : '';
+
+    $app.innerHTML = `
+      <article class="view-fade">
+        <header class="reader-header">
+          <div class="reader-badges">
+            <span class="badge-gold">${escapeHtml(lesson.tag)}</span>
+            <span class="badge-muted">◷ ${escapeHtml(lesson.readTime)}</span>
+            ${linkedDayBadge}
+          </div>
+          <h1 class="reader-title">${escapeHtml(lesson.title)}</h1>
+        </header>
+
+        ${tocHtml}
+
+        <div class="article-flow">
+          ${renderBlocksHtml(lesson.blocks)}
+          ${taskHtml}
+          ${afterTasksHtml}
+          ${handsHtml}
+          ${renderBlocksHtml(lesson.afterBlocks)}
+        </div>
+
+        <footer class="reader-footer">
+          <button class="complete-btn ${isDone ? 'is-done' : ''}" id="toggleCompleteBtn">
+            ${isDone
+              ? '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Урок пройден</span>'
+              : '<span>Отметить урок пройденным</span>'
+            }
+          </button>
+
+          <div class="nav-pills-row">
+            <button class="nav-pill-btn" id="prevLessonBtn" ${prevLesson ? '' : 'disabled'}>
+              <span class="nav-pill-dir">← Назад</span>
+              <span class="nav-pill-name">${prevLesson ? escapeHtml(prevLesson.title) : 'Начало раздела'}</span>
+            </button>
+            <button class="nav-pill-btn align-right" id="nextLessonBtn" ${nextLesson ? '' : 'disabled'}>
+              <span class="nav-pill-dir">Следующий →</span>
+              <span class="nav-pill-name">${nextLesson ? escapeHtml(nextLesson.title) : 'Конец раздела'}</span>
+            </button>
+          </div>
+        </footer>
+      </article>
+    `;
+
+    // Bind TOC
+    const tocToggle = document.getElementById('tocToggleBtn');
+    if (tocToggle) {
+      tocToggle.addEventListener('click', () => {
+        document.getElementById('tocBox').classList.toggle('is-open');
+      });
+      $app.querySelectorAll('.toc-pill').forEach(p => {
+        p.addEventListener('click', () => {
+          const target = document.getElementById(p.dataset.anchor);
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
+    }
+
+    // Bind Tasks
+    $app.querySelectorAll('.task-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tid = btn.dataset.taskId;
+        state.tasks[tid] = !state.tasks[tid];
+        safeSave(STORAGE_KEYS.tasks, state.tasks);
+        btn.classList.toggle('is-checked', state.tasks[tid]);
+        const doneNow = lesson.tasks.filter(t => state.tasks[t.id]).length;
+        const counter = document.getElementById('lessonTaskCounter');
+        if (counter) counter.textContent = `${doneNow} / ${lesson.tasks.length}`;
+      });
+    });
+
+    // Bind Notes
+    const notesToggle = document.getElementById('notesToggleBtn');
+    const notesWrap = document.getElementById('notesWrap');
+    const noteArea = document.getElementById('lessonNoteArea');
+    const noteHint = document.getElementById('noteSaveHint');
+    if (notesToggle && notesWrap) {
+      notesToggle.addEventListener('click', () => {
+        const opened = notesWrap.classList.toggle('is-open');
+        notesToggle.lastElementChild.textContent = opened ? 'Свернуть' : 'Открыть';
+        if (opened && noteArea) noteArea.focus();
+      });
+    }
+    if (noteArea) {
+      let saveTimer = null;
+      noteArea.addEventListener('input', () => {
+        if (noteHint) noteHint.textContent = 'Сохранение...';
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          state.notes[lesson.id] = noteArea.value;
+          safeSave(STORAGE_KEYS.notes, state.notes);
+          if (noteHint) noteHint.textContent = 'Сохранено';
+        }, 250);
+      });
+    }
+
+    // Bind Hands & Linked Day
+    const handsBtn = document.getElementById('handsLinkBtn');
+    if (handsBtn) {
+      handsBtn.addEventListener('click', () => openLesson(handsBtn.dataset.target, true));
+    }
+    const linkedBtn = document.getElementById('linkedDayBtn');
+    if (linkedBtn) {
+      linkedBtn.addEventListener('click', () => openLesson(linkedBtn.dataset.target, true));
+    }
+
+    // Bind Complete
+    document.getElementById('toggleCompleteBtn').addEventListener('click', () => {
+      state.completed[lesson.id] = !state.completed[lesson.id];
+      safeSave(STORAGE_KEYS.completed, state.completed);
+      showToast(state.completed[lesson.id] ? '✓ Урок отмечен пройденным' : 'Отметка снята');
+      renderChrome();
+      const btn = document.getElementById('toggleCompleteBtn');
+      const nowDone = !!state.completed[lesson.id];
+      btn.classList.toggle('is-done', nowDone);
+      btn.innerHTML = nowDone
+        ? '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Урок пройден</span>'
+        : '<span>Отметить урок пройденным</span>';
+    });
+
+    // Prev / Next
+    if (prevLesson) {
+      document.getElementById('prevLessonBtn').addEventListener('click', () => openLesson(prevLesson.id, false));
+    }
+    if (nextLesson) {
+      document.getElementById('nextLessonBtn').addEventListener('click', () => openLesson(nextLesson.id, false));
+    }
+  }
+
+  /* =========================================================
+     RENDERING: CHEATSHEET & TRACKER (TAB 4)
+     ========================================================= */
+  function renderCheatTab() {
+    const info = SECTIONS.cheat;
+    const dayLessons = getLessonsByTab('days');
+    const allTasks = dayLessons.flatMap(d => d.tasks || []);
+    const doneTasks = allTasks.filter(t => state.tasks[t.id]).length;
+    const taskPct = allTasks.length ? Math.round((doneTasks / allTasks.length) * 100) : 0;
+
+    let bodyHtml = '';
+
+    if (state.cheatSubtab === 'frameworks') {
+      bodyHtml = `
+        <div class="accordion-list">
+          ${CHEATSHEETS.map(cs => {
+            const isOpen = !!state.openAccordions[cs.id];
+            return `
+              <div class="acc-card ${isOpen ? 'is-open' : ''}" data-acc="${cs.id}">
+                <button class="acc-head" data-acc-toggle="${cs.id}">
+                  <div>
+                    <div class="acc-tag">${escapeHtml(cs.tag)}</div>
+                    <div class="acc-title">${escapeHtml(cs.title)}</div>
+                  </div>
+                  <svg class="acc-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div class="acc-body">
+                  <ul class="acc-points">
+                    ${cs.points.map(p => `<li>${p}</li>`).join('')}
+                  </ul>
+                  <div class="acc-jump-row">
+                    ${cs.links.map(l => `<button class="acc-jump-btn" data-jump="${l.id}">Открыть: ${escapeHtml(l.label)} →</button>`).join('')}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    } else {
+      bodyHtml = `
+        <div class="section-stats" style="margin-top:0;margin-bottom:14px;">
+          <span class="stats-label">Задания 7 дней</span>
+          <div class="mini-bar"><div class="mini-bar-fill" style="width:${taskPct}%;background:var(--success)"></div></div>
+          <span class="stats-val" id="trackerGlobalCount">${doneTasks} / ${allTasks.length}</span>
+        </div>
+        ${dayLessons.map(day => {
+          const items = (day.tasks || []).map(t => {
+            const checked = !!state.tasks[t.id];
+            return `
+              <button class="task-item ${checked ? 'is-checked' : ''}" data-tracker-task="${t.id}">
+                <span class="task-box">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+                <span class="task-text">${escapeHtml(t.text)}</span>
+              </button>
+            `;
+          }).join('');
+          const note = (state.notes[day.id] || '').trim();
+          const noteHtml = note
+            ? `<div class="saved-note-preview"><span class="saved-note-label">Твоя заметка</span>${escapeHtml(note)}</div>`
+            : '';
+          return `
+            <div class="tracker-group">
+              <div class="tracker-group-head">
+                <button class="tracker-day-btn" data-jump="${day.id}">
+                  ${escapeHtml(day.title)} <span>Открыть →</span>
+                </button>
+              </div>
+              <div class="task-items">${items}</div>
+              ${noteHtml}
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    $app.innerHTML = `
+      <div class="view-fade">
+        <div class="section-hero">
+          <p class="section-eyebrow">${escapeHtml(info.eyebrow)}</p>
+          <h1 class="section-title">${escapeHtml(info.title)}</h1>
+          <p class="section-desc">${escapeHtml(info.desc)}</p>
+        </div>
+
+        <div class="segmented">
+          <button class="seg-btn ${state.cheatSubtab === 'frameworks' ? 'is-active' : ''}" data-sub="frameworks">Фреймворки (7)</button>
+          <button class="seg-btn ${state.cheatSubtab === 'tracker' ? 'is-active' : ''}" data-sub="tracker">Трекер (${doneTasks}/${allTasks.length})</button>
+        </div>
+
+        ${bodyHtml}
+      </div>
+    `;
+
+    $app.querySelectorAll('.seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.cheatSubtab = btn.dataset.sub;
+        renderCheatTab();
+      });
+    });
+
+    $app.querySelectorAll('[data-acc-toggle]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.accToggle;
+        state.openAccordions[id] = !state.openAccordions[id];
+        const card = $app.querySelector(`[data-acc="${id}"]`);
+        if (card) card.classList.toggle('is-open', state.openAccordions[id]);
+      });
+    });
+
+    $app.querySelectorAll('[data-jump]').forEach(btn => {
+      btn.addEventListener('click', () => openLesson(btn.dataset.jump, true));
+    });
+
+    $app.querySelectorAll('[data-tracker-task]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tid = btn.dataset.trackerTask;
+        state.tasks[tid] = !state.tasks[tid];
+        safeSave(STORAGE_KEYS.tasks, state.tasks);
+        renderCheatTab();
+      });
+    });
+  }
+
+  /* =========================================================
+     MASTER RENDER
+     ========================================================= */
+  function render() {
+    renderChrome();
+    if (state.activeLessonId) {
+      renderLessonReader(state.activeLessonId);
+    } else if (state.activeTab === 'cheat') {
+      renderCheatTab();
+    } else {
+      renderSectionList(state.activeTab);
+    }
+  }
+
+  /* =========================================================
+     INSTANT SEARCH ACROSS ALL COURSE TEXT
+     ========================================================= */
+  function extractLessonPlainText(lesson) {
+    const parts = [lesson.title, lesson.subtitle, lesson.tag];
+    const collect = (arr) => {
+      if (!arr) return;
+      arr.forEach(b => {
+        if (b.text) parts.push(b.text);
+        if (b.title) parts.push(b.title);
+        if (b.lines) parts.push(b.lines.join(' ').replace(/<[^>]+>/g, ''));
+        if (b.items) parts.push(b.items.join(' ').replace(/<[^>]+>/g, ''));
+      });
+    };
+    collect(lesson.blocks);
+    collect(lesson.afterBlocks);
+    if (lesson.tasks) lesson.tasks.forEach(t => parts.push(t.text));
+    if (lesson.afterTasksNote) parts.push(lesson.afterTasksNote);
+    return parts.join(' ');
+  }
+
+  const SEARCH_INDEX = LESSONS.map(l => ({
+    lesson: l,
+    plain: extractLessonPlainText(l),
+    lower: extractLessonPlainText(l).toLowerCase()
+  }));
+
+  function renderSearch(query) {
+    const q = query.trim().toLowerCase();
+    if (!q) {
+      $searchResults.innerHTML = `
+        <div class="empty-state">
+          Введи слово или фразу — например:<br>
+          <strong>4U</strong>, <strong>NESB</strong>, <strong>дофамин</strong>, <strong>бинджинг</strong>, <strong>аутентич</strong>, <strong>FOMO</strong> или <strong>WSJ</strong>.
+        </div>
+      `;
+      return;
+    }
+
+    const hits = [];
+    for (const entry of SEARCH_INDEX) {
+      const pos = entry.lower.indexOf(q);
+      if (pos !== -1) {
+        const start = Math.max(0, pos - 48);
+        const end = Math.min(entry.plain.length, pos + q.length + 78);
+        let snippet = (start > 0 ? '…' : '') + entry.plain.slice(start, end) + (end < entry.plain.length ? '…' : '');
+        const safeSnippet = escapeHtml(snippet);
+        const safeQ = escapeHtml(query.trim()).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const highlighted = safeSnippet.replace(new RegExp(`(${safeQ})`, 'gi'), '<mark>$1</mark>');
+        hits.push({ lesson: entry.lesson, highlighted });
+      }
+    }
+
+    if (!hits.length) {
+      $searchResults.innerHTML = `<div class="empty-state">Ничего не найдено по запросу «${escapeHtml(query)}».</div>`;
+      return;
+    }
+
+    $searchResults.innerHTML = hits.map(h => `
+      <button class="search-hit" data-hit="${h.lesson.id}">
+        <div class="search-hit-cat">${escapeHtml(h.lesson.tag)}</div>
+        <div class="search-hit-title">${escapeHtml(h.lesson.title)}</div>
+        <div class="search-hit-snippet">${h.highlighted}</div>
+      </button>
+    `).join('');
+
+    $searchResults.querySelectorAll('[data-hit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        closeSearch();
+        openLesson(btn.dataset.hit, true);
+      });
+    });
+  }
+
+  function openSearch() {
+    $searchModal.classList.add('is-open');
+    $searchInput.value = '';
+    renderSearch('');
+    setTimeout(() => $searchInput.focus(), 60);
+  }
+
+  function closeSearch() {
+    $searchModal.classList.remove('is-open');
+    $searchInput.blur();
+  }
+
+  /* =========================================================
+     SETTINGS MODAL & OFFLINE DOWNLOAD
+     ========================================================= */
+  function openSettings() {
+    state.resetArmed = false;
+    renderResetButton();
+    syncSettingsButtons();
+    $settingsModal.classList.add('is-open');
+  }
+
+  function closeSettings() {
+    $settingsModal.classList.remove('is-open');
+  }
+
+  function renderResetButton() {
+    const wrap = document.getElementById('resetWrap');
+    if (!state.resetArmed) {
+      wrap.innerHTML = `<button class="action-btn-ghost" id="resetInitBtn">Сбросить прогресс и заметки</button>`;
+      document.getElementById('resetInitBtn').addEventListener('click', () => {
+        state.resetArmed = true;
+        renderResetButton();
+      });
+    } else {
+      wrap.innerHTML = `
+        <button class="action-btn-danger" id="resetConfirmBtn">Нажми ещё раз, чтобы точно сбросить всё</button>
+      `;
+      document.getElementById('resetConfirmBtn').addEventListener('click', () => {
+        state.completed = {};
+        state.tasks = {};
+        state.notes = {};
+        safeSave(STORAGE_KEYS.completed, {});
+        safeSave(STORAGE_KEYS.tasks, {});
+        safeSave(STORAGE_KEYS.notes, {});
+        state.resetArmed = false;
+        closeSettings();
+        render();
+        showToast('Прогресс и заметки сброшены');
+      });
+    }
+  }
+
+  function downloadOfflineHtml() {
+    try {
+      const clone = document.documentElement.cloneNode(true);
+      const cloneApp = clone.querySelector('#app');
+      if (cloneApp) cloneApp.innerHTML = '';
+      const cloneHeaderLeft = clone.querySelector('#headerLeft');
+      if (cloneHeaderLeft) cloneHeaderLeft.innerHTML = '';
+      const cloneSettings = clone.querySelector('#settingsModal');
+      if (cloneSettings) cloneSettings.classList.remove('is-open');
+      const cloneSearch = clone.querySelector('#searchModal');
+      if (cloneSearch) cloneSearch.classList.remove('is-open');
+      const cloneToast = clone.querySelector('#toast');
+      if (cloneToast) {
+        cloneToast.classList.remove('is-visible');
+        cloneToast.textContent = '';
+      }
+
+      const fullHtml = '<!DOCTYPE html>\n' + clone.outerHTML;
+      const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'orden_slavy_mobile.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast('Файл orden_slavy_mobile.html скачан');
+    } catch (e) {
+      showToast('Не удалось скачать файл в этом окне');
+    }
+  }
+
+  /* =========================================================
+     EVENT BINDINGS & INIT
+     ========================================================= */
+  $bottomNav.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => openTab(btn.dataset.tab, false));
+  });
+
+  document.getElementById('openSearchBtn').addEventListener('click', openSearch);
+  document.getElementById('closeSearchBtn').addEventListener('click', closeSearch);
+  $searchInput.addEventListener('input', () => renderSearch($searchInput.value));
+
+  document.getElementById('openSettingsBtn').addEventListener('click', openSettings);
+  document.getElementById('closeSettingsBtn').addEventListener('click', closeSettings);
+  $settingsModal.addEventListener('click', (e) => {
+    if (e.target === $settingsModal) closeSettings();
+  });
+
+  document.querySelectorAll('#themeOpts .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.prefs.theme = btn.dataset.val;
+      safeSave(STORAGE_KEYS.prefs, state.prefs);
+      applyPrefs();
+    });
+  });
+
+  document.querySelectorAll('#sizeOpts .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.prefs.size = btn.dataset.val;
+      safeSave(STORAGE_KEYS.prefs, state.prefs);
+      applyPrefs();
+    });
+  });
+
+  document.querySelectorAll('#lhOpts .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.prefs.lh = btn.dataset.val;
+      safeSave(STORAGE_KEYS.prefs, state.prefs);
+      applyPrefs();
+    });
+  });
+
+  document.getElementById('downloadOfflineBtn').addEventListener('click', downloadOfflineHtml);
+
+  // Escape key support for desktop testing
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeSearch();
+      closeSettings();
+    }
+  });
+
+  // Boot
+  applyPrefs();
+  render();
+})();
+</script>
+</body>
+</html>
